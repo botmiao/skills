@@ -114,6 +114,11 @@ const localSkills = new Set(
 );
 
 for (const skillName of localSkills) {
+  if (!skillName.startsWith("bm-")) {
+    errors.push(
+      `[${skillName}] Skill directory and name must start with the "bm-" namespace prefix`
+    );
+  }
   const skillFile = path.join(SKILLS_DIR, skillName, "SKILL.md");
   if (!fs.existsSync(skillFile)) {
     errors.push(`[${skillName}] Missing SKILL.md at ${skillFile}`);

@@ -1,6 +1,6 @@
 ---
-name: agy-teamwork
-description: "Orchestrate complex, multi-step tasks in Antigravity using the teamwork sentinel and self/research subagents with structured milestone contracts, shared-workspace file isolation, and runnable verification gates. Use for /agy-teamwork, 'use teamwork', or Antigravity multi-agent orchestration."
+name: bm-agy-teamwork
+description: "Orchestrate complex, multi-step tasks in Antigravity using the teamwork sentinel and self/research subagents with structured milestone contracts, shared-workspace file isolation, and runnable verification gates. Use for /bm-agy-teamwork, 'use teamwork', or Antigravity multi-agent orchestration."
 ---
 # Antigravity teamwork orchestration
 

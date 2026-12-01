@@ -1,6 +1,6 @@
 ---
-name: t3code-orchestrate
-description: "Orchestrate multi-agent workflows in T3Code across three progressive tiers: Tier 1 shared-workspace 4-stage pipeline via delegate_task (default), Tier 2 isolated Git worktree orchestration via t3_thread_launch for large refactors, and Tier 3 cross-device Linked Environments orchestration across Windows, macOS, and Linux via t3_environment_links and explicit Git branch sync. Use for /t3code-orchestrate, $t3code-orchestrate, 'use t3code to orchestrate', or multi-agent T3Code tasks."
+name: bm-t3code-orchestrate
+description: "Orchestrate multi-agent workflows in T3Code across three progressive tiers: Tier 1 shared-workspace 4-stage pipeline via delegate_task (default), Tier 2 isolated Git worktree orchestration via t3_thread_launch for large refactors, and Tier 3 cross-device Linked Environments orchestration across Windows, macOS, and Linux via t3_environment_links and explicit Git branch sync. Use for /bm-t3code-orchestrate, $bm-t3code-orchestrate, 'use t3code to orchestrate', or multi-agent T3Code tasks."
 ---
 # T3Code multi-agent orchestration
 
@@ -8,10 +8,10 @@ Coordinate multiple coding agents in T3Code using the built-in `t3-code` Orchest
 
 ## 1. Invocation, capability discovery, and optional `init`
 
-Trigger via `/t3code-orchestrate <task>`, `$t3code-orchestrate <task>` (Codex skill picker), or natural-language multi-agent requests. No upfront setup or manual agent naming is required.
+Trigger via `/bm-t3code-orchestrate <task>`, `$bm-t3code-orchestrate <task>` (Codex skill picker), or natural-language multi-agent requests. No upfront setup or manual agent naming is required.
 
-### Interactive per-role model selection (`/t3code-orchestrate init` or explicit model switch)
-Trigger interactive model selection **only** when invoked as `/t3code-orchestrate init`, `$t3code-orchestrate init`, or when the user explicitly asks to choose or switch models (for example, `"选模型"`, `"换模型"`, `"choose models"`, or `"configure models"`). Never interrupt normal task runs with model-picker prompts.
+### Interactive per-role model selection (`/bm-t3code-orchestrate init` or explicit model switch)
+Trigger interactive model selection **only** when invoked as `/bm-t3code-orchestrate init`, `$bm-t3code-orchestrate init`, or when the user explicitly asks to choose or switch models (for example, `"选模型"`, `"换模型"`, `"choose models"`, or `"configure models"`). Never interrupt normal task runs with model-picker prompts.
 
 When interactive selection is triggered:
 1. Call `orchestrator_capabilities` to list connected `providerInstances`, advertised `models`, and any `omittedModels` counts. Call `t3_environment_links` (if available) to list linked machines (`environmentId`, `label`, `status`, `access`).

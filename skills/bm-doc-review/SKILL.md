@@ -1,6 +1,6 @@
 ---
-name: doc-review
-description: "Holistically review and align all project documentation (requirement/PRD docs, technical/architecture docs, database schema docs, API interface docs, README.md, and AGENTS.md) against the current codebase. Updates code-truth docs directly, surfaces requirement discrepancies for user decision, and chains the agents-maintain skill. Use for /doc-review, 'review all docs', or code-documentation alignment."
+name: bm-doc-review
+description: "Holistically review and align all project documentation (requirement/PRD docs, technical/architecture docs, database schema docs, API interface docs, README.md, and AGENTS.md) against the current codebase. Updates code-truth docs directly, surfaces requirement discrepancies for user decision, and chains the bm-agents-maintain skill. Use for /bm-doc-review, 'review all docs', or code-documentation alignment."
 ---
 # Holistic code-vs-documentation review and alignment
 
@@ -16,11 +16,11 @@ Scan the repository (`README.md`, `AGENTS.md`, `CLAUDE.md`, `docs/**`, `specs/**
 4. **`README.md`:** project overview, prerequisites, quickstart/install/build/test commands, and directory layout.
 5. **Requirement & Product Docs (PRD / Spec / ADR):** user stories, business rules, feature scope, and acceptance criteria.
 
-*(Note: `AGENTS.md` and `CLAUDE.md` are handled in Step 4 via the `agents-maintain` skill.)*
+*(Note: `AGENTS.md` and `CLAUDE.md` are handled in Step 4 via the `bm-agents-maintain` skill.)*
 
 ## 2. Audit each category against the codebase
 
-When multiple document categories exist, fan out read-only audit workers in parallel (using the `paseo-orchestrate` skill in Paseo, `invoke_subagent(TypeName="research")` in Antigravity, or the harness's subagent tool; if the `how` skill from `pstack` is available, use it to map subsystem architecture). Compare each document against its ground-truth code layer:
+When multiple document categories exist, fan out read-only audit workers in parallel (using the `bm-paseo-orchestrate` skill in Paseo, `invoke_subagent(TypeName="research")` in Antigravity, or the harness's subagent tool; if the `how` skill from `pstack` is available, use it to map subsystem architecture). Compare each document against its ground-truth code layer:
 
 - **Database Docs vs. Source:** Compare against ORM models, Prisma/Drizzle/SQLAlchemy schemas, and SQL migrations. Flag added, renamed, or deleted tables/columns, type mismatches, and outdated index or constraint notes.
 - **API Docs vs. Source:** Compare against route definitions, controllers, handlers, and request/response validation schemas (such as Zod, TypeBox, Pydantic, Protobuf, or TypeScript interfaces). Flag missing endpoints, removed routes, and mismatched parameters or status codes.
@@ -55,7 +55,7 @@ For requirement documents, **code is not automatically right** (an unimplemented
 
 ## 4. Chain `AGENTS.md` maintenance and pitfall archiving
 
-After auditing the project docs above, load and execute the **`agents-maintain` skill** (`skills/agents-maintain/SKILL.md`) to audit `AGENTS.md` (and `CLAUDE.md`), prune obsolete rules, and move resolved historical pitfalls into `docs/archive/agents-history.md`.
+After auditing the project docs above, load and execute the **`bm-agents-maintain` skill** (`skills/bm-agents-maintain/SKILL.md`) to audit `AGENTS.md` (and `CLAUDE.md`), prune obsolete rules, and move resolved historical pitfalls into `docs/archive/agents-history.md`.
 
 ## 5. Final review report
 
@@ -64,4 +64,4 @@ Return a structured summary containing:
 1. **Documents Audited:** list of all files checked by category.
 2. **Code-Truth Drift Fixed:** summary of updates made to Database, API, Technical docs, and `README.md` (plus terminal verification output for `README.md` commands).
 3. **Requirement Discrepancies (Needs Confirmation / Bug Candidates):** the table from Step 3B.
-4. **`AGENTS.md` Maintenance & Archive Summary:** the output from the chained `agents-maintain` pass.
+4. **`AGENTS.md` Maintenance & Archive Summary:** the output from the chained `bm-agents-maintain` pass.

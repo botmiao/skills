@@ -92,8 +92,32 @@ install_skill_dir() {
   fi
 }
 
+prune_stale_repo_symlinks() {
+  local dest_root="$1"
+  [[ -d "${dest_root}" ]] || return 0
+
+  local entry link_target
+  for entry in "${dest_root}"/*; do
+    [[ -L "${entry}" ]] || continue
+    link_target="$(readlink "${entry}" || true)"
+    case "${link_target}" in
+      "${SKILLS_SRC}/"*)
+        if [[ ! -e "${entry}" ]]; then
+          if [[ "${DRY_RUN}" == "true" ]]; then
+            echo "[dry-run] rm -f stale symlink ${entry} -> ${link_target}"
+          else
+            rm -f "${entry}"
+            echo "    Removed stale symlink: ${entry} -> ${link_target}"
+          fi
+        fi
+        ;;
+    esac
+  done
+}
+
 for target in "${TARGET_DIRS[@]}"; do
   echo "==> Target skill directory: ${target}"
+  prune_stale_repo_symlinks "${target}"
   custom_count=0
   for skill in "${SKILLS_SRC}"/*/; do
     [[ -f "${skill}/SKILL.md" ]] || continue

@@ -1,6 +1,6 @@
 # botmiao/skills
 
-Personal workflow skills for multi-agent orchestration (**Paseo**, **T3Code**, and **Antigravity Teamwork**), holistic **code-documentation alignment** (including `AGENTS.md` pitfall archiving), and **version release & cross-device Git sync**. External skills (such as `paseo` and `pstack`) are referenced softly via prompt instructions so this repository stays lightweight and self-contained.
+Personal workflow skills (namespaced with `bm-` for collision-free installation and `/bm-` autocomplete grouping) covering multi-agent orchestration (**Paseo**, **T3Code**, and **Antigravity Teamwork**), holistic **code-documentation alignment** (including `AGENTS.md` pitfall archiving), **repository guardrails** (`pre-commit` per-file token limit), and **version release & cross-device Git sync**. External skills (such as `paseo` and `pstack`) are referenced softly via prompt instructions so this repository stays lightweight and self-contained.
 
 ## Quickstart
 
@@ -22,34 +22,37 @@ bash scripts/install.sh
 Expected validation output:
 
 ```text
-PASS: Validated 6 skills (agents-maintain, agy-teamwork, doc-review, paseo-orchestrate, release-flow, t3code-orchestrate) and 8 markdown files.
+PASS: Validated 7 skills (bm-agents-maintain, bm-agy-teamwork, bm-doc-review, bm-paseo-orchestrate, bm-release-flow, bm-t3code-orchestrate, bm-token-guard) and 9 markdown files.
 ```
 
 ## Skill catalog
 
 | Skill | Trigger | What it does |
 |---|---|---|
-| [`paseo-orchestrate`](skills/paseo-orchestrate/SKILL.md) | `/paseo-orchestrate`, "use paseo to orchestrate" | Loads the `paseo` skill, matches roles to saved Agent Profiles via user selection or `When to use` (`notes`), and coordinates a 4-stage shared-workspace pipeline: contract definition, parallel Backend/Frontend coding + unit test authoring (write-only without running builds/tests), unified build/unit-test/review by the Main Agent (plus optional read-only review agent), and multimodal integration/device testing. |
-| [`t3code-orchestrate`](skills/t3code-orchestrate/SKILL.md) | `/t3code-orchestrate`, `$t3code-orchestrate`, "use t3code to orchestrate" | Drives T3Code Orchestrator V2 MCP tools (`orchestrator_capabilities`, `delegate_task`, `t3_thread_launch`, `t3_environment_links`, `preview_*`, `device_*`) across three progressive tiers: **Tier 1** shared-workspace 4-stage pipeline (default), **Tier 2** isolated Git worktrees for large-scale or overlapping refactors, and **Tier 3** cross-device Linked Environments across Windows, macOS, and Linux with explicit Git branch sync. Includes per-role custom model selection (`/t3code-orchestrate init`, hidden model search) and `Primary -> Fallback -> Auto/Inherit` routing. |
-| [`agy-teamwork`](skills/agy-teamwork/SKILL.md) | `/agy-teamwork`, "use teamwork to orchestrate" | Builds a structured **Milestone Contract** (ordered milestones, `Workspace: "inherit"` file ownership boundaries, and runnable pass/fail verification commands) before dispatching work to Antigravity's `teamwork` sentinel (`invoke_subagent(TypeName="teamwork")`) or `self`/`research` subagents. |
-| [`doc-review`](skills/doc-review/SKILL.md) | `/doc-review`, "review all docs against code" | Audits all repository documentation against the current codebase across five buckets: **Database docs**, **API docs**, **Technical/Architecture docs**, **`README.md`**, and **Requirement/PRD docs**. Updates factual docs directly from source truth, surfaces PRD-vs-code discrepancies in a decision table for human confirmation, and chains `agents-maintain`. |
-| [`agents-maintain`](skills/agents-maintain/SKILL.md) | `/agents-maintain`, "clean up AGENTS.md" | Audits every rule and historical pitfall in `AGENTS.md` (and `CLAUDE.md`) against current code into four states: `ACTIVE` (keep and tighten), `RESOLVED -> ARCHIVE` (move resolved historical pitfalls into `docs/archive/agents-history.md`), `HARDEN -> ARCHIVE` (convert prose warnings into types/lints/tests, then archive), and `OBSOLETE -> DELETE`. |
-| [`release-flow`](skills/release-flow/SKILL.md) | `/release-flow`, `release-flow mode1\|mode2\|mode3`, "版本发布", "同步代码换设备" | General-purpose SemVer release and Git sync workflow across three modes: **Mode 1 (`mode1`)** local temporary test release (no remote push/tags), **Mode 2 (`mode2`)** cross-device code sync without version bumps or tags, and **Mode 3 (`mode3`)** formal remote release with SemVer bump, pre-release verification gates, `CHANGELOG.md` update, CI/CD release-script detection (and interactive scaffolding if missing), annotated tag, and targeted push. |
+| [`bm-paseo-orchestrate`](skills/bm-paseo-orchestrate/SKILL.md) | `/bm-paseo-orchestrate`, "use paseo to orchestrate" | Loads the `paseo` skill, matches roles to saved Agent Profiles via user selection or `When to use` (`notes`), and coordinates a 4-stage shared-workspace pipeline: contract definition, parallel Backend/Frontend coding + unit test authoring (write-only without running builds/tests), unified build/unit-test/review by the Main Agent (plus optional read-only review agent), and multimodal integration/device testing. |
+| [`bm-t3code-orchestrate`](skills/bm-t3code-orchestrate/SKILL.md) | `/bm-t3code-orchestrate`, `$bm-t3code-orchestrate`, "use t3code to orchestrate" | Drives T3Code Orchestrator V2 MCP tools (`orchestrator_capabilities`, `delegate_task`, `t3_thread_launch`, `t3_environment_links`, `preview_*`, `device_*`) across three progressive tiers: **Tier 1** shared-workspace 4-stage pipeline (default), **Tier 2** isolated Git worktrees for large-scale or overlapping refactors, and **Tier 3** cross-device Linked Environments across Windows, macOS, and Linux with explicit Git branch sync. Includes per-role custom model selection (`/bm-t3code-orchestrate init`, hidden model search) and `Primary -> Fallback -> Auto/Inherit` routing. |
+| [`bm-agy-teamwork`](skills/bm-agy-teamwork/SKILL.md) | `/bm-agy-teamwork`, "use teamwork to orchestrate" | Builds a structured **Milestone Contract** (ordered milestones, `Workspace: "inherit"` file ownership boundaries, and runnable pass/fail verification commands) before dispatching work to Antigravity's `teamwork` sentinel (`invoke_subagent(TypeName="teamwork")`) or `self`/`research` subagents. |
+| [`bm-doc-review`](skills/bm-doc-review/SKILL.md) | `/bm-doc-review`, "review all docs against code" | Audits all repository documentation against the current codebase across five buckets: **Database docs**, **API docs**, **Technical/Architecture docs**, **`README.md`**, and **Requirement/PRD docs**. Updates factual docs directly from source truth, surfaces PRD-vs-code discrepancies in a decision table for human confirmation, and chains `bm-agents-maintain`. |
+| [`bm-agents-maintain`](skills/bm-agents-maintain/SKILL.md) | `/bm-agents-maintain`, "clean up AGENTS.md" | Audits every rule and historical pitfall in `AGENTS.md` (and `CLAUDE.md`) against current code into four states: `ACTIVE` (keep and tighten), `RESOLVED -> ARCHIVE` (move resolved historical pitfalls into `docs/archive/agents-history.md`), `HARDEN -> ARCHIVE` (convert prose warnings into types/lints/tests, then archive), and `OBSOLETE -> DELETE`. |
+| [`bm-release-flow`](skills/bm-release-flow/SKILL.md) | `/bm-release-flow`, `bm-release-flow mode1\|mode2\|mode3`, "版本发布", "同步代码换设备" | General-purpose SemVer release and Git sync workflow across three modes: **Mode 1 (`mode1`)** local temporary test release (no remote push/tags), **Mode 2 (`mode2`)** cross-device code sync without version bumps or tags, and **Mode 3 (`mode3`)** formal remote release with SemVer bump, pre-release verification gates, `CHANGELOG.md` update, CI/CD release-script detection (and interactive scaffolding if missing), annotated tag, and targeted push. |
+| [`bm-token-guard`](skills/bm-token-guard/SKILL.md) | `/bm-token-guard`, `/bm-token-guard local`, `/bm-token-guard audit`, "创建限制文件token的pre-commit hook" | Installs and verifies a Git `pre-commit` hook ([`check-staged-tokens.sh`](skills/bm-token-guard/scripts/check-staged-tokens.sh)) that blocks staged agent-authored files over 5,000 tokens (`tokens = bytes / 4 = 20,000` bytes), ignores lockfiles/codegen/binaries/`.gitattributes`/`.token-guard-ignore`, integrates cleanly with Husky, Lefthook, `pre-commit`, or tracked `.githooks/pre-commit` (plus `--local` mode), and outputs explicit file-splitting instructions when rejecting a commit. |
 
 ## Project structure
 
-- [`skills/paseo-orchestrate/SKILL.md`](skills/paseo-orchestrate/SKILL.md): Paseo multi-agent orchestration skill.
-- [`skills/t3code-orchestrate/SKILL.md`](skills/t3code-orchestrate/SKILL.md): T3Code 3-tier multi-agent orchestration skill (shared workspace, Git worktree isolation, and cross-device Linked Environments).
-- [`skills/agy-teamwork/SKILL.md`](skills/agy-teamwork/SKILL.md): Antigravity `teamwork` orchestration skill.
-- [`skills/doc-review/SKILL.md`](skills/doc-review/SKILL.md): Holistic code-vs-documentation review and alignment skill.
-- [`skills/agents-maintain/SKILL.md`](skills/agents-maintain/SKILL.md): `AGENTS.md` pruning and historical pitfall archiving skill.
-- [`skills/release-flow/SKILL.md`](skills/release-flow/SKILL.md): General-purpose version release (local test & remote tag + CI check) and cross-device Git sync skill.
-- [`scripts/validate-skills.mjs`](scripts/validate-skills.mjs): Zero-dependency validator for YAML frontmatter, markdown links, and formatting rules.
-- [`scripts/install.sh`](scripts/install.sh): Idempotent installer linking skills into `~/.gemini/skills`, `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, or `~/.codex/skills`.
+- [`skills/bm-paseo-orchestrate/SKILL.md`](skills/bm-paseo-orchestrate/SKILL.md): Paseo multi-agent orchestration skill.
+- [`skills/bm-t3code-orchestrate/SKILL.md`](skills/bm-t3code-orchestrate/SKILL.md): T3Code 3-tier multi-agent orchestration skill (shared workspace, Git worktree isolation, and cross-device Linked Environments).
+- [`skills/bm-agy-teamwork/SKILL.md`](skills/bm-agy-teamwork/SKILL.md): Antigravity `teamwork` orchestration skill.
+- [`skills/bm-doc-review/SKILL.md`](skills/bm-doc-review/SKILL.md): Holistic code-vs-documentation review and alignment skill.
+- [`skills/bm-agents-maintain/SKILL.md`](skills/bm-agents-maintain/SKILL.md): `AGENTS.md` pruning and historical pitfall archiving skill.
+- [`skills/bm-release-flow/SKILL.md`](skills/bm-release-flow/SKILL.md): General-purpose version release (local test & remote tag + CI check) and cross-device Git sync skill.
+- [`skills/bm-token-guard/SKILL.md`](skills/bm-token-guard/SKILL.md) & [`skills/bm-token-guard/scripts/check-staged-tokens.sh`](skills/bm-token-guard/scripts/check-staged-tokens.sh): Git `pre-commit` 5,000-token staged file limit skill and portable checker script.
+- [`scripts/validate-skills.mjs`](scripts/validate-skills.mjs): Zero-dependency validator for `bm-` namespace prefixes, YAML frontmatter, markdown links, and formatting rules.
+- [`scripts/install.sh`](scripts/install.sh): Idempotent installer linking skills into `~/.gemini/skills`, `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, or `~/.codex/skills` (and pruning stale symlinks).
 
 ## Development and verification
 
 ```bash
 node scripts/validate-skills.mjs
+bash skills/bm-token-guard/scripts/check-staged-tokens.sh --self-test
 bash scripts/install.sh --dry-run
 ```

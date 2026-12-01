@@ -1,6 +1,6 @@
 ---
-name: paseo-orchestrate
-description: "Orchestrate multiple coding agents in Paseo by loading the paseo skill, matching roles to saved Agent Profiles via their 'When to use' (notes) field or explicit user selection, and running a 4-stage shared-workspace pipeline (contract & dispatch, parallel coding without build/test, unified build/unit-test/review, and multimodal integration/device testing). Use for /paseo-orchestrate, 'use paseo', or multi-agent Paseo workflows."
+name: bm-paseo-orchestrate
+description: "Orchestrate multiple coding agents in Paseo by loading the paseo skill, matching roles to saved Agent Profiles via their 'When to use' (notes) field or explicit user selection, and running a 4-stage shared-workspace pipeline (contract & dispatch, parallel coding without build/test, unified build/unit-test/review, and multimodal integration/device testing). Use for /bm-paseo-orchestrate, 'use paseo', or multi-agent Paseo workflows."
 ---
 # Paseo multi-agent orchestration
 

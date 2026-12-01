@@ -1,6 +1,6 @@
 ---
-name: agents-maintain
-description: "Audit, slim down, and maintain AGENTS.md (and CLAUDE.md) against the current codebase. Verifies commands and module boundaries, upgrades recurring pitfalls into code/type/lint checks, and moves resolved historical pitfalls that can no longer occur into docs/archive/agents-history.md. Use for /agents-maintain, 'clean up AGENTS.md', or archiving resolved pitfalls."
+name: bm-agents-maintain
+description: "Audit, slim down, and maintain AGENTS.md (and CLAUDE.md) against the current codebase. Verifies commands and module boundaries, upgrades recurring pitfalls into code/type/lint checks, and moves resolved historical pitfalls that can no longer occur into docs/archive/agents-history.md. Use for /bm-agents-maintain, 'clean up AGENTS.md', or archiving resolved pitfalls."
 ---
 # AGENTS.md maintenance and historical pitfall archiving
 

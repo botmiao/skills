@@ -1,6 +1,6 @@
 ---
-name: release-flow
-description: "General-purpose version release and Git sync workflow following SemVer 2.0.0 and Conventional Commits across three modes: mode1 = local temporary test release without touching remote Git/tags, mode2 = cross-device code sync via commit and push without bumping versions or creating tags, and mode3 = formal remote release with SemVer bump, verification gates, CHANGELOG.md maintenance, CI/CD release-script detection (and interactive scaffolding if missing), commit, annotated tag, and push. Supports shorthand triggers 'release-flow mode1', 'release-flow mode2', 'release-flow mode3', as well as /release-flow, 'local test release', 'sync code to another device', 'release a version', 'tag and push', '临时本地发布', '同步代码换设备', '版本发布', or '打tag发布'."
+name: bm-release-flow
+description: "General-purpose version release and Git sync workflow following SemVer 2.0.0 and Conventional Commits across three modes: mode1 = local temporary test release without touching remote Git/tags, mode2 = cross-device code sync via commit and push without bumping versions or creating tags, and mode3 = formal remote release with SemVer bump, verification gates, CHANGELOG.md maintenance, CI/CD release-script detection (and interactive scaffolding if missing), commit, annotated tag, and push. Supports shorthand triggers '/bm-release-flow', 'bm-release-flow mode1|mode2|mode3', 'release-flow mode1|mode2|mode3', 'local test release', 'sync code to another device', 'release a version', 'tag and push', '临时本地发布', '同步代码换设备', '版本发布', or '打tag发布'."
 ---
 # Version release and Git sync workflow
 
@@ -12,9 +12,9 @@ When the user passes a shorthand command, skip mode-classification prompts and p
 
 | Shorthand | Mode | Summary |
 |---|---|---|
-| `release-flow mode1` (or `/release-flow mode1`, `mode1`) | **Mode 1: Local Temporary Test Release** | Build/package a testable version locally; never push or create remote tags. |
-| `release-flow mode2` (or `/release-flow mode2`, `mode2`) | **Mode 2: Cross-Device Code Sync** | Commit and push current work to resume on another device; no version bump, no changelog, no tag. |
-| `release-flow mode3` (or `/release-flow mode3`, `mode3`) | **Mode 3: Formal Remote Release** | SemVer bump, verification gates, CI/CD release-script check/scaffolding, `CHANGELOG.md`, commit, annotated tag, and push. |
+| `/bm-release-flow mode1` (or `bm-release-flow mode1`, `mode1`) | **Mode 1: Local Temporary Test Release** | Build/package a testable version locally; never push or create remote tags. |
+| `/bm-release-flow mode2` (or `bm-release-flow mode2`, `mode2`) | **Mode 2: Cross-Device Code Sync** | Commit and push current work to resume on another device; no version bump, no changelog, no tag. |
+| `/bm-release-flow mode3` (or `bm-release-flow mode3`, `mode3`) | **Mode 3: Formal Remote Release** | SemVer bump, verification gates, CI/CD release-script check/scaffolding, `CHANGELOG.md`, commit, annotated tag, and push. |
 
 ## 1. Preflight and mode classification
 
@@ -25,11 +25,11 @@ Before mutating any files or running Git write commands, inspect the repository 
    - Run `git fetch --tags --prune` (skip only if offline or no remote is configured) and `git describe --tags --abbrev=0` to find the latest tag and check ahead/behind status against upstream.
 2. **Project stack and version manifests:**
    - Detect all version-bearing manifests present in the repository so multi-file projects stay in lockstep:
-     - Node / JS / TS: `package.json` (plus workspace packages if monorepo)
-     - Python: `pyproject.toml`, `setup.cfg`, or package `__version__`
-     - Rust: `Cargo.toml` (workspace or crate)
-     - Go: Git tag driven (`vX.Y.Z`) plus optional version constant file
-     - Tauri / Electron / Mobile / JVM: `src-tauri/tauri.conf.json`, `pubspec.yaml`, `build.gradle` / `build.gradle.kts`, `Info.plist` / `project.pbxproj`
+      - Node / JS / TS: `package.json` (plus workspace packages if monorepo)
+      - Python: `pyproject.toml`, `setup.cfg`, or package `__version__`
+      - Rust: `Cargo.toml` (workspace or crate)
+      - Go: Git tag driven (`vX.Y.Z`) plus optional version constant file
+      - Tauri / Electron / Mobile / JVM: `src-tauri/tauri.conf.json`, `pubspec.yaml`, `build.gradle` / `build.gradle.kts`, `Info.plist` / `project.pbxproj`
    - Detect verification and build commands from `AGENTS.md`, `README.md`, `package.json`, `Makefile`, `pyproject.toml`, or `Cargo.toml`.
 3. **Classify the request into one of three modes** (skip asking if the user already specified `mode1` / `mode2` / `mode3` or stated the intent clearly):
    - **Mode 1 (`mode1`):** Local Temporary Test Release.
@@ -38,7 +38,7 @@ Before mutating any files or running Git write commands, inspect the repository 
 
 ---
 
-## Mode 1: Local temporary test release (`release-flow mode1`)
+## Mode 1: Local temporary test release (`/bm-release-flow mode1`)
 
 Produce a local testable build or package without polluting remote Git history, remote tags, or stable version numbers.
 
@@ -55,7 +55,7 @@ Produce a local testable build or package without polluting remote Git history, 
 
 ---
 
-## Mode 2: Cross-device code sync (`release-flow mode2`)
+## Mode 2: Cross-device code sync (`/bm-release-flow mode2`)
 
 Safely save and push work in progress so the user can pick up seamlessly on another machine without triggering releases or polluting the default branch.
 
@@ -86,7 +86,7 @@ Safely save and push work in progress so the user can pick up seamlessly on anot
 
 ---
 
-## Mode 3: Formal remote release with tag and CI detection (`release-flow mode3`)
+## Mode 3: Formal remote release with tag and CI detection (`/bm-release-flow mode3`)
 
 Cut a clean, verifiable release following SemVer 2.0.0 and Conventional Commits, ensuring automated build/release infrastructure is checked before pushing a tag.
 
