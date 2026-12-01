@@ -4,6 +4,18 @@ All notable changes to `botmiao/skills` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-01
+
+### Breaking
+- Prefixed all skill directories, YAML `name` fields, and primary slash triggers with `bm-` (`bm-paseo-orchestrate`, `bm-t3code-orchestrate`, `bm-agy-teamwork`, `bm-doc-review`, `bm-agents-maintain`, `bm-release-flow`, `bm-token-guard`) to prevent flat-namespace collisions with built-in or third-party skills.
+
+### Added
+- `bm-token-guard`: Git `pre-commit` staged file token limit skill (`/bm-token-guard`, `/bm-token-guard local`, `/bm-token-guard audit`) bundled with portable `scripts/check-staged-tokens.sh` (enforcing `5,000` tokens = `20,000` bytes on staged index blobs, 4-layer lockfile/codegen/binary filtering, isolated `--self-test`, and explicit file-splitting error instructions).
+- Added structural `bm-` prefix enforcement to `scripts/validate-skills.mjs`.
+
+### Changed
+- Updated `scripts/install.sh` to automatically prune stale symlinks pointing to renamed or removed skills from this repository while leaving third-party skills untouched.
+
 ## [0.1.0] - 2026-11-21
 
 ### Added
