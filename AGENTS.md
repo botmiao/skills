@@ -10,7 +10,7 @@ Run these from the repository root (`/home/antigravity/botmiao/skills`):
 |---|---|---|
 | Validate skills and links | `node scripts/validate-skills.mjs` | Exits `0` and prints `PASS:` |
 | Dry-run installer | `bash scripts/install.sh --dry-run` | Exits `0` |
-| Install into active environment | `bash scripts/install.sh` | Exits `0` and links the 7 `bm-*` skills into `~/.gemini/skills` and `~/.agents/skills` (pruning stale symlinks) |
+| Install into active environment | `bash scripts/install.sh` | Exits `0` and links the 8 `bm-*` skills into `~/.gemini/skills` and `~/.agents/skills` (pruning stale symlinks) |
 | Self-test bundled token-guard script | `bash skills/bm-token-guard/scripts/check-staged-tokens.sh --self-test` | Exits `0` and prints `PASS:` |
 
 ## Architecture and module boundaries
@@ -22,6 +22,7 @@ Run these from the repository root (`/home/antigravity/botmiao/skills`):
 - [`skills/bm-agents-maintain/`](skills/bm-agents-maintain/SKILL.md): `AGENTS.md` governance and archiving skill. Audits every rule and pitfall in `AGENTS.md` against current code, moves resolved historical pitfalls into `docs/archive/agents-history.md`, and hardens recurring traps into types, lints, or tests.
 - [`skills/bm-release-flow/`](skills/bm-release-flow/SKILL.md): General-purpose version release and Git sync skill (`/bm-release-flow mode1|mode2|mode3`). Supports `mode1` local temporary test releases, `mode2` cross-device code sync without version bumps or tags, and `mode3` formal SemVer remote tag releases with verification gates, `CHANGELOG.md` updates, and CI/CD release-script detection/scaffolding.
 - [`skills/bm-token-guard/`](skills/bm-token-guard/SKILL.md): Git `pre-commit` staged file token limit skill (`/bm-token-guard`, `/bm-token-guard local`, `/bm-token-guard audit`), paired with [`scripts/check-staged-tokens.sh`](skills/bm-token-guard/scripts/check-staged-tokens.sh). Enforces a 5,000-token (`bytes / 4 = 20,000` bytes) ceiling on staged agent-authored index blobs, ignores lockfiles/codegen/binaries, and outputs explicit file-splitting instructions.
+- [`skills/bm-better-reader/`](skills/bm-better-reader/SKILL.md): Unified multi-modal progressive reading skill (`/bm-better-reader`, `/bm-better-reader chat|html|video`). Compiles dense documents or codebases into a shared Cognitive IR, guides users to choose between Mode 1 interactive waterfall chat, Mode 2 zero-scroll Spatial Semantic Zoom HTML (`概览`/`脉络`/`要点`/`细节`, unified minimal buttons, SVG dependency map, glossary, confusion chips, verbatim source drawer, prompt export, and 4 selectable styles x Light/Dark modes per [`references/html-reader-spec.md`](skills/bm-better-reader/references/html-reader-spec.md)), and Mode 3 2-phase storyboard + programmatic video across 6 styles (`3b1b`, `fireship`, `whiteboard`, `kurzgesagt`, `keynote`, `podcast` per [`references/video-styles-guide.md`](skills/bm-better-reader/references/video-styles-guide.md)).
 - [`scripts/validate-skills.mjs`](scripts/validate-skills.mjs): structural validator for `bm-` namespace prefixes, YAML frontmatter, markdown links, and `/unslop` formatting rules.
 - [`scripts/install.sh`](scripts/install.sh): idempotent installer for Antigravity, Paseo, T3Code, Claude Code, Cursor, and Codex skill directories (with automatic stale-symlink pruning).
 

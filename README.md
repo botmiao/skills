@@ -1,6 +1,6 @@
 # botmiao/skills
 
-Personal workflow skills (namespaced with `bm-` for collision-free installation and `/bm-` autocomplete grouping) covering multi-agent orchestration (**Paseo**, **T3Code**, and **Antigravity Teamwork**), holistic **code-documentation alignment** (including `AGENTS.md` pitfall archiving), **repository guardrails** (`pre-commit` per-file token limit), and **version release & cross-device Git sync**. External skills (such as `paseo` and `pstack`) are referenced softly via prompt instructions so this repository stays lightweight and self-contained.
+Personal workflow skills (namespaced with `bm-` for collision-free installation and `/bm-` autocomplete grouping) covering multi-agent orchestration (**Paseo**, **T3Code**, and **Antigravity Teamwork**), holistic **code-documentation alignment** (including `AGENTS.md` pitfall archiving), **repository guardrails** (`pre-commit` per-file token limit), **version release & cross-device Git sync**, and **multi-modal progressive reading** (chat, interactive HTML, and storyboarded programmatic video). External skills (such as `paseo` and `pstack`) are referenced softly via prompt instructions so this repository stays lightweight and self-contained.
 
 ## Quickstart
 
@@ -22,7 +22,7 @@ bash scripts/install.sh
 Expected validation output:
 
 ```text
-PASS: Validated 7 skills (bm-agents-maintain, bm-agy-teamwork, bm-doc-review, bm-paseo-orchestrate, bm-release-flow, bm-t3code-orchestrate, bm-token-guard) and 9 markdown files.
+PASS: Validated 8 skills (bm-agents-maintain, bm-agy-teamwork, bm-better-reader, bm-doc-review, bm-paseo-orchestrate, bm-release-flow, bm-t3code-orchestrate, bm-token-guard) and 12 markdown files.
 ```
 
 ## Skill catalog
@@ -36,6 +36,7 @@ PASS: Validated 7 skills (bm-agents-maintain, bm-agy-teamwork, bm-doc-review, bm
 | [`bm-agents-maintain`](skills/bm-agents-maintain/SKILL.md) | `/bm-agents-maintain`, "clean up AGENTS.md" | Audits every rule and historical pitfall in `AGENTS.md` (and `CLAUDE.md`) against current code into four states: `ACTIVE` (keep and tighten), `RESOLVED -> ARCHIVE` (move resolved historical pitfalls into `docs/archive/agents-history.md`), `HARDEN -> ARCHIVE` (convert prose warnings into types/lints/tests, then archive), and `OBSOLETE -> DELETE`. |
 | [`bm-release-flow`](skills/bm-release-flow/SKILL.md) | `/bm-release-flow`, `bm-release-flow mode1\|mode2\|mode3`, "版本发布", "同步代码换设备" | General-purpose SemVer release and Git sync workflow across three modes: **Mode 1 (`mode1`)** local temporary test release (no remote push/tags), **Mode 2 (`mode2`)** cross-device code sync without version bumps or tags, and **Mode 3 (`mode3`)** formal remote release with SemVer bump, pre-release verification gates, `CHANGELOG.md` update, CI/CD release-script detection (and interactive scaffolding if missing), annotated tag, and targeted push. |
 | [`bm-token-guard`](skills/bm-token-guard/SKILL.md) | `/bm-token-guard`, `/bm-token-guard local`, `/bm-token-guard audit`, "创建限制文件token的pre-commit hook" | Installs and verifies a Git `pre-commit` hook ([`check-staged-tokens.sh`](skills/bm-token-guard/scripts/check-staged-tokens.sh)) that blocks staged agent-authored files over 5,000 tokens (`tokens = bytes / 4 = 20,000` bytes), ignores lockfiles/codegen/binaries/`.gitattributes`/`.token-guard-ignore`, integrates cleanly with Husky, Lefthook, `pre-commit`, or tracked `.githooks/pre-commit` (plus `--local` mode), and outputs explicit file-splitting instructions when rejecting a commit. |
+| [`bm-better-reader`](skills/bm-better-reader/SKILL.md) | `/bm-better-reader`, `bm-better-reader chat\|html\|video`, "progressive reading", "渐进式阅读", "生成阅读HTML", "生成讲解视频" | Compiles dense technical docs, papers, PRDs, or codebases into a shared Cognitive IR and guides the user across three modes: **Mode 1 (`chat`)** progressive waterfall starting at Overview + Map, **Mode 2 (`html`)** 100% offline zero-scroll Spatial Semantic Zoom reader (`概览`/`脉络`/`要点`/`细节`, unified minimal buttons, SVG dependency map, glossary, confusion chips, verbatim source drawer, prompt export, and built-in 4 styles x Light/Dark switching), and **Mode 3 (`video`)** 2-phase storyboard + programmatic video across 6 selectable styles (`3b1b`, `fireship`, `whiteboard`, `kurzgesagt`, `keynote`, `podcast`). |
 
 ## Project structure
 
@@ -46,6 +47,7 @@ PASS: Validated 7 skills (bm-agents-maintain, bm-agy-teamwork, bm-doc-review, bm
 - [`skills/bm-agents-maintain/SKILL.md`](skills/bm-agents-maintain/SKILL.md): `AGENTS.md` pruning and historical pitfall archiving skill.
 - [`skills/bm-release-flow/SKILL.md`](skills/bm-release-flow/SKILL.md): General-purpose version release (local test & remote tag + CI check) and cross-device Git sync skill.
 - [`skills/bm-token-guard/SKILL.md`](skills/bm-token-guard/SKILL.md) & [`skills/bm-token-guard/scripts/check-staged-tokens.sh`](skills/bm-token-guard/scripts/check-staged-tokens.sh): Git `pre-commit` 5,000-token staged file limit skill and portable checker script.
+- [`skills/bm-better-reader/SKILL.md`](skills/bm-better-reader/SKILL.md), [`references/html-reader-spec.md`](skills/bm-better-reader/references/html-reader-spec.md), & [`references/video-styles-guide.md`](skills/bm-better-reader/references/video-styles-guide.md): Unified 3-mode progressive reading skill (`chat`, `html`, and `video` with 6 visual styles).
 - [`scripts/validate-skills.mjs`](scripts/validate-skills.mjs): Zero-dependency validator for `bm-` namespace prefixes, YAML frontmatter, markdown links, and formatting rules.
 - [`scripts/install.sh`](scripts/install.sh): Idempotent installer linking skills into `~/.gemini/skills`, `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, or `~/.codex/skills` (and pruning stale symlinks).
 
