@@ -1,149 +1,144 @@
 ---
 name: bm-t3code-orchestrate
-description: "Orchestrate multi-agent workflows in T3Code across three progressive tiers: Tier 1 shared-workspace 4-stage pipeline via delegate_task (default), Tier 2 isolated Git worktree orchestration via t3_thread_launch for large refactors, and Tier 3 cross-device Linked Environments orchestration across Windows, macOS, and Linux via t3_environment_links and explicit Git branch sync. Use for /bm-t3code-orchestrate, $bm-t3code-orchestrate, 'use t3code to orchestrate', or multi-agent T3Code tasks."
+description: "Orchestrate T3Code workflows with a 3-role cross-model loop (Main Worker sequential task-queue implementation from an in-context plan, TASKS.md / tasks.md, or fresh decomposition; read-only Advisor at 4 consultation gates; and read-only Reviewer per-item diff audit with a 5-round [!] circuit breaker) using orchestrator_capabilities, delegate_task (mode=wait, interactionMode=plan), and task_status. Enforces strict fail-closed model selection, /bm-t3code-orchestrate init routing, and layered poteto-mode (pstack) synergy. Use for /bm-t3code-orchestrate, $bm-t3code-orchestrate, /bm-t3code-orchestrate init, 'use t3code to orchestrate', '用 t3code 编排', '选模型', or '换模型'."
 ---
-# T3Code multi-agent orchestration
+# T3Code 3-role cross-model orchestration
 
-Coordinate multiple coding agents in T3Code using the built-in `t3-code` Orchestrator V2 MCP tools (`mcp__t3-code__*`, plus `t3-code-direct.t3_thread_wait` on Codex). Start in the **current workspace by default (Tier 1)**, escalate to **Git worktrees for large-scale or overlapping changes (Tier 2)**, and escalate to **Linked Environments for cross-OS workflows spanning Windows, macOS, and Linux (Tier 3)**.
+Coordinate T3Code coding tasks through a strict 3-role cross-model loop using `t3-code` Orchestrator V2 MCP tools (`orchestrator_capabilities`, `delegate_task`, `task_status`, plus `preview_*` / `device_*` when verifying UI or devices). One `Main Worker` implements ordered task items sequentially (from an already-planned context plan, `TASKS.md` / `tasks.md`, or fresh decomposition) while an external `Advisor` and `Reviewer` act as read-only cross-model checks.
 
-## 1. Invocation, capability discovery, and optional `init`
+## 1. Role topology
 
-Trigger via `/bm-t3code-orchestrate <task>`, `$bm-t3code-orchestrate <task>` (Codex skill picker), or natural-language multi-agent requests. No upfront setup or manual agent naming is required.
-
-### Interactive per-role model selection (`/bm-t3code-orchestrate init` or explicit model switch)
-Trigger interactive model selection **only** when invoked as `/bm-t3code-orchestrate init`, `$bm-t3code-orchestrate init`, or when the user explicitly asks to choose or switch models (for example, `"选模型"`, `"换模型"`, `"choose models"`, or `"configure models"`). Never interrupt normal task runs with model-picker prompts.
-
-When interactive selection is triggered:
-1. Call `orchestrator_capabilities` to list connected `providerInstances`, advertised `models`, and any `omittedModels` counts. Call `t3_environment_links` (if available) to list linked machines (`environmentId`, `label`, `status`, `access`).
-2. **Print the full catalog in chat first.** Before calling any structured question tool (`AskUserQuestion`, `request_user_input`, `ask_user_question`), output a concise summary of all available `providerInstanceId` (`driverKind`) entries, their visible models, any `omittedModels` count (noting hidden models are searchable), and linked machines so the user is never limited to the 3-4 options shown inside a question card.
-3. **Ask per role individually (never fixed team bundles).** Do **not** group roles into rigid preset bundles. Ask **one separate question per role** (`Backend`, `Frontend`, `Reviewer`, `Tester`). On every role question, construct the options as:
-   - **1-2 top recommended `provider/model` choices** from the active catalog (for `Reviewer`, recommend a different provider/model family from `Backend`/`Frontend` when available).
-   - **`Auto / Inherit`** (automatically match an available capability-appropriate model or inherit the parent thread).
-   - **Final option (always present): `Custom model / Search hidden models (+ optional Fallback)`** so the user can specify any `provider/model`, search `omittedModels`, pass `target.options` (such as `reasoningEffort: "low" | "medium" | "high" | "xhigh"`), or define a custom `Primary -> Fallback` pair (users may also type directly into the UI's write-in field).
-4. **Resolve custom or hidden models and optional `Fallback` targets:**
-   - If the user picks the custom option or enters a model keyword/slug not visible in the truncated top list, call `orchestrator_capabilities(search: "<keyword>")` to verify or locate hidden catalog models (`omittedModels`) and confirm the exact `providerInstanceId` and `model` slug.
-   - Ask one concise follow-up (unless already specified inline) offering to set an optional **`Fallback Target`** for roles (for example, `Primary: codex/gpt-5.4 -> Fallback: claude/claude-sonnet-4-6`, defaulting to `auto/inherit` if left unset) and where to save (`~/.agents/t3code-team.md` user-wide vs repository `AGENTS.md` project-scoped, plus target OS host if linked).
-5. **Persist the routing + fallback table:** Write or update a `## T3Code team routing` markdown table with columns:
-   `| Role | Primary Target | Fallback Target | Target Options | Host / Notes |`
-   (where targets use `<providerInstanceId-or-driverKind>/<model>`, `auto`, or `inherit`). Stop after saving when invoked as `init`; proceed with task execution if triggered mid-task via an explicit model-switch request.
-
-### Role-to-provider/model resolution and Fallback chain on normal runs
-Before dispatching workers:
-1. If the `in-your-own-words` skill is available, state the user's goal, problem, and expected deliverables concisely. If the codebase area is unfamiliar and the `how` skill is available, inspect affected entry points and test commands before partitioning work.
-2. Call `orchestrator_capabilities` once to inspect the parent's inherited provider/model, permission ceilings (`runtimeMode`, `interactionMode`), and available `providerInstances` and `models`.
-3. Resolve each role's `target` (`providerInstanceId`, `driverKind`, `model`, `options`, and `environmentId` when cross-device) along this **4-step priority and fallback chain**:
-   - **Step 1: Explicit prompt override.** Honor any provider, model, `options`, tier, or target machine named in the current prompt.
-   - **Step 2: Saved `Primary Target`.** Check the repository's `AGENTS.md` first, then `~/.agents/t3code-team.md`, for a `## T3Code team routing` table. Before treating a saved custom model slug as unavailable when `omittedModels > 0`, verify it with `orchestrator_capabilities(search: "<saved-model>")`.
-   - **Step 3: Saved `Fallback Target`.** If the saved `Primary Target` is missing or unavailable, evaluate the role's configured `Fallback Target` (again checking `orchestrator_capabilities(search: ...)` when `omittedModels > 0`).
-   - **Step 4: `Auto / Inherit` fallback.** Pick strong available coding models for `Backend` and `Frontend` (or omit `target` to inherit the parent thread), prefer a **different provider/model family** for `Independent Review Agent` when multiple providers are connected, and select a multimodal/browser/device-capable model on the target OS for `Integration & Device Test Agent`. Tell the user the active mapping before fan-out.
-4. **Runtime fallback and automatic step-down retry:**
-   - T3Code's `delegate_task` and `t3_thread_launch` fail fast when an explicit target cannot run (`provider_unavailable`, `model_unavailable`, provider CLI logged out/outdated, or quota/rate-limit failure).
-   - If a dispatch fails for any provider/model availability or rate-limit reason, automatically step down to the next target in that role's chain (`Primary -> Fallback -> Auto / Inherit`) and retry once per step with a fresh `clientRequestId`. (In Tier 3, never fall back an OS-specific build/test onto the wrong OS host; only step down across providers/models available on a valid target OS machine.)
-   - Always announce any fallback transition in chat and in the final report (`[Fallback] <Role>: <failed-target> (<reason>) -> <active-target>`).
-
-## 2. Select the execution tier (auto-detect + explicit override)
-
-Honor explicit user cues first (`"在当前工作区"` / `--tier 1`, `"用 worktree"` / `--worktree` / `--tier 2`, `"跨设备"` / `"Windows 和 Mac"` / `--cross-device` / `--tier 3`). When unspecified, auto-select using this matrix and state the chosen tier in one line before launching workers:
-
-| Tier | When to select | T3Code dispatch primitive | Isolation & Git model |
+| Role | Runtime & Dispatch | Default Effort | Permissions & Boundaries |
 |---|---|---|---|
-| **Tier 1: Shared Workspace** *(default)* | Module boundaries are clean, writable file paths are disjoint, and the current host can run all required builds and tests | `delegate_task` (`mode: "async"`) in current checkout | Shared checkout; disjoint `Allowed Write Paths`; workers write files only |
-| **Tier 2: Worktree Isolation** | Large-scale cross-cutting refactors, overlapping edits to shared core files, workers needing iterative local compile/test loops, or competing A/B spikes | `t3_thread_launch` with `workspaceStrategy: { type: "worktree", baseRef, startFromOrigin }` (or `delegate_task` worktree mode if advertised) | Dedicated Git worktree and branch per worker; sequential diff review and merge-back |
-| **Tier 3: Cross-Device Linked Environments** | Workloads require OS-specific SDKs, compilers, signing, browsers, or simulators across **Windows**, **macOS**, and **Linux** (can combine with Tier 2 remote worktrees) | `t3_environment_links` + `delegate_task` or `t3_thread_launch` with explicit `environmentId` | Separate host filesystems synchronized over an explicit Git working branch (`git push` / `git fetch`) |
+| **Main Worker (Orchestrator & Implementer)** | Current T3Code thread | Parent thread model | Resolves or decomposes work into an ordered task queue (from an existing context plan, `TASKS.md` / `tasks.md`, or fresh requirements), writes all code and tests sequentially item-by-item, runs local builds/tests/verifications, dispatches `Advisor` and `Reviewer`, owns Git commits/pushes, and outputs the final Acceptance Checklist. |
+| **Advisor (Read-only consultant)** | `delegate_task` (`role: "general"`, `mode: "wait"`, `interactionMode: "plan"`) | `medium` *(when catalog exposes effort)* | Consulted **only at 4 gates** (`(a)`-`(d)`). Read-only. Outputs judgment only: never edits files, never delegates further, never rejects work, and never expands scope. |
+| **Reviewer (Read-only diff auditor)** | `delegate_task` (`role: "review"`, `mode: "wait"`, `interactionMode: "plan"`) | `high` *(when catalog exposes effort)* | Audits each completed task item's full `git diff` strictly for omissions against the task/PRD and concrete bugs. Never rejects for optional enhancements or style preferences. Never edits files and never delegates further. |
 
-## 3. Default role topology
+## 2. Layered synergy with `poteto-mode`
 
-Spawn only the roles required by the task. Generate descriptive child titles automatically (`[Backend] <slice>`, `[Frontend] <slice>`, `[Review] <scope>`, `[Test] <flow>`):
+When `poteto-mode` or `pstack` skills are available, partition responsibilities to get rigorous engineering discipline without paying a double multi-model token tax:
 
-| Role | Default owner | Core responsibility | Tier 1 permissions | Tier 2 / Tier 3 permissions |
-|---|---|---|---|---|
-| **Main Agent (Orchestrator & Reviewer)** | Current T3Code thread | Define Stage 1 contracts, partition work, run unified verification, review diffs, merge branches, own final git state | Runs unified build & unit tests; owns git | Commits Stage 1 base ref, merges worker/platform branches, runs final gates |
-| **Backend Agent** *(as needed)* | Child matched to Backend coding target | Implement backend logic and backend unit tests | **Write files only.** No build, compile, test, lint, or `git commit` | May compile, run unit tests, and commit inside its assigned worktree or OS sync branch |
-| **Frontend Agent** *(as needed)* | Child matched to Frontend/UI coding target | Implement UI components/state and frontend unit tests | **Write files only.** No build, compile, test, lint, or `git commit` | May compile, run unit tests, and commit inside its assigned worktree or OS sync branch |
-| **Independent Review Agent** *(optional)* | Cross-provider `delegate_task` (`role: "review"`, `interactionMode: "plan"`) | Static read-only audit of diffs for logic bugs, security flaws, and contract drift | **Read-only.** Never edit files or run mutating commands | **Read-only.** Audits branch or cross-platform diffs |
-| **Integration & Device Test Agent** *(as needed)* | Child (`role: "test"`) or Main Agent with `preview_*` / `device_*` | Execute browser E2E, visual checks, or simulator/native OS verification after unit tests pass | May run dev servers, `preview_*`, `device_*`, and E2E suites; no production code edits | Runs native OS builds, `preview_*`, iOS/Android simulators (`device_*`), or desktop UI checks on target host |
+1. **`poteto-mode` governs Main Worker engineering discipline and code quality:**
+   - Restate the user's goal and smallest viable change (`in-your-own-words`).
+   - Trace unfamiliar subsystems before editing (`how`).
+   - Name core data shapes, state machines, and boundary types before writing logic (`architect` design discipline, `principle-model-the-domain`, `principle-foundational-thinking`), **without** spawning `architect`'s multi-model arena subagents.
+   - Keep diffs minimal (`principle-laziness-protocol`, `principle-subtract-before-you-add`), sequence work into verifiable units (`principle-sequence-verifiable-units`), verify against real artifacts (`principle-prove-it-works`), and clean comments and prose (`no-comments`, `unslop`).
+2. **`bm-t3code-orchestrate` owns all subagent and cross-model dispatch:**
+   - Suppress `poteto-mode`'s single-vendor native subagents, `/arena` bakeoffs, and routine per-item `/interrogate` panels. Every cross-model review or consultation routes exclusively through T3Code `delegate_task` as `Reviewer` or `Advisor`.
+3. **Root-cause hooks across Advisor gates:**
+   - Pair **Advisor Gate `(b)`** (after the 2nd `Reviewer` rejection) with `principle-attack-the-premise`: write down the shared assumption behind the two failed fixes and test or challenge it before writing Fix 3.
+   - Pair **Advisor Gate `(c)`** (after 2 failed debugging rounds) with `principle-fix-root-causes` / `systematic-debugging`: reproduce first, trace to the first bad state, and discard disproven exploratory edits.
+4. **On-demand `interrogate` rule for contested designs or high-risk final verification:**
+   - Borrow `interrogate`'s evidence standard ("a finding survives only when proven by a runnable command, failing test, or reproduction output") only when a design premise is contested or high-risk final verification needs adversarial stress-testing, never on routine task items.
 
-## 4. Tier 1 playbook: Shared-workspace 4-stage pipeline (default)
+## 3. Capability discovery, `init`, and fail-closed target resolution
 
-Apply the `principle-separate-before-serializing-shared-state` and `principle-prove-it-works` skills when available.
+### Interactive model selection (`/bm-t3code-orchestrate init` or explicit model switch)
+Trigger interactive setup **only** when invoked as `/bm-t3code-orchestrate init`, `$bm-t3code-orchestrate init`, or when the user explicitly asks to choose or switch models (`"选模型"`, `"换模型"`, `"choose models"`, `"configure models"`). Never interrupt normal task runs with model-picker prompts.
 
-### Stage 1: Contract definition and disjoint path partitioning (Main Agent)
-1. Identify shared files both backend and frontend depend on (types, schemas, OpenAPI/proto contracts, route constants, env configs).
-2. Update those shared contract files directly in the Main Agent before fanning out.
-3. Partition writable file paths so no two concurrent coding children ever touch the same file.
+1. Call `orchestrator_capabilities` to list connected `providerInstances`, visible `models`, exposed effort options, and any `omittedModels` counts.
+2. **Print the full catalog in chat first.** Before calling any structured question tool, summarize every available `providerInstanceId` (`driverKind`), visible model slug, effort option support, and `omittedModels` count so the user is not restricted to truncated option lists.
+3. **Ask one question per cross-model role (`Advisor`, then `Reviewer`):**
+   - Recommend cross-provider models distinct from the Main Worker's model family (and distinct from each other when 3+ providers are connected).
+   - Default recommended effort: `medium` for `Advisor` and `high` for `Reviewer`.
+   - Always include a final option: `Custom model / Search hidden models` so the user can specify any `providerInstanceId/model` or trigger `orchestrator_capabilities(search: "<keyword>")` when `omittedModels > 0`.
+4. **Persist the routing table:** Ask where to save (repository `AGENTS.md` project-scoped vs `~/.agents/t3code-team.md` user-wide) and write or update a `## T3Code team routing` markdown table:
+   `| Role | Target | Effort | Notes |`
+   Stop after saving when invoked as `init`; proceed with task execution if triggered mid-task.
 
-### Stage 2: Parallel write-only implementation (`delegate_task`)
-Launch coding children concurrently with `delegate_task`:
-- Pass `role: "implementation"`, `mode: "async"`, a unique `clientRequestId` per worker, and `runtimeMode` no broader than the parent's ceiling.
-- If mixing provider-native subagents with `delegate_task`, call `delegate_task(mode: "async")` in its own tool batch first so foreground native calls do not delay MCP dispatch.
-- Because T3Code does **not** copy parent conversation history into `delegate_task` children, every `task` prompt must be self-contained and state:
-  1. **Objective & Stage 1 Contract:** Exact types, interfaces, file imports, and expected behavior.
-  2. **Allowed Write Paths:** Exact files or directories this worker may create or edit (including its unit test files). Forbid editing anything outside this list.
-  3. **Write-Only Fast Return (No Compile / No Test / No Git):** Instruct the child to write implementation and unit test files and **return immediately**. Explicitly forbid project builds, typechecks, test runners, linters, and `git commit` / `git checkout` / `git stash` to prevent lock contention and half-written peer file failures.
-- Wait for completion via parent wakeup or `task_status` / `t3_thread_wait`. If a child surfaces `hasPendingQuestion: true`, inspect and answer via `t3_pending_request` (`threadId: childThreadId`) or escalate genuine product choices to the user.
+### Pre-flight target resolution and strict fail-closed policy
+Execute this pre-flight on every normal task run before finalizing the task queue or editing files:
 
-### Stage 3: Unified build, unit testing, and code review
-1. **Unified verification:** The Main Agent runs compilation, typecheck, linter, and unit tests once across the workspace.
-2. **Code review:**
-   - The Main Agent reviews `git diff` against the Stage 1 contract for logic errors, edge cases, and path-boundary violations.
-   - When the change is non-trivial and a second provider/model family is available (or when requested by the user), launch an **Independent Review Agent** in parallel via `delegate_task` (`role: "review"`, `interactionMode: "plan"`). In T3Code, every new independent review or re-check round must use a **fresh `delegate_task` call** (with prior findings summarized in the brief), never `t3_thread_send`.
-3. **Targeted rework loop:**
-   - Fix trivial one-line nits directly in the Main Agent.
-   - For substantive compile/test failures or review defects, send exact file, line, and failure details back to the responsible coding child via `t3_thread_send` (`threadId: childThreadId`, `mode: "auto"`) followed by `t3_thread_wait`, keeping write-only rules while peers are active, then re-run unified Stage 3 checks.
+1. **Inspect live catalog first:** Call `orchestrator_capabilities`. **Never guess or hardcode provider or model IDs.** Bind exact `providerInstanceId` and `model` values returned by the live catalog. When `omittedModels > 0` and a named or saved model is not in the initial list, verify it with `orchestrator_capabilities(search: "<slug>")`.
+2. **Resolve `Advisor` and `Reviewer` in priority order:**
+   - **Step 1 (Prompt override):** Honor any provider, model, or effort explicitly named in the current prompt.
+   - **Step 2 (Saved routing table):** Read `## T3Code team routing` from repository `AGENTS.md` first, then `~/.agents/t3code-team.md`.
+   - **Step 3 (Dynamic cross-provider selection when unconfigured):** Pick available models (`canRunChildTask: true`) from provider families distinct from the Main Worker (preferring two distinct external provider families when 3+ providers are connected, or at least a non-Main-Worker provider family).
+3. **Effort configuration:** When `orchestrator_capabilities` exposes effort/reasoning options (for example `options.reasoningEffort` or `effort`) for the resolved model, set `Advisor` to `medium` and `Reviewer` to `high` unless overridden in Step 1 or Step 2. Omit the effort field if the catalog does not expose effort options for that model.
+4. **Strict Fail-Closed Rule (No Silent Substitution):**
+   - If a requested or saved `Advisor` or `Reviewer` provider/model is missing from `orchestrator_capabilities`, marked unavailable (`canRunChildTask: false`), or if `delegate_task` fails due to `provider_unavailable`, `model_unavailable`, authentication/login error, or quota exhaustion, **STOP IMMEDIATELY at that step**. Report the exact missing/failed target and the live catalog summary. **NEVER swap, downgrade, or fall back to another model silently.**
+   - If unconfigured and `orchestrator_capabilities` has no usable cross-provider target (for example, only a single provider/model is connected and available), **stop at pre-flight and report**, asking the user to connect providers or configure explicit models via `/bm-t3code-orchestrate init`.
 
-### Stage 4: Collaborative browser preview and device verification (as needed)
-When the task affects UI rendering, browser flows, or device behavior, and **only after Stage 3 passes**:
-1. Use T3Code's built-in `preview_*` tools (`preview_open`, `preview_navigate`, `preview_wait_for`) or `device_*` tools (`device_open`, `device_close`), or delegate to an **Integration & Device Test Agent** (`delegate_task` with `role: "test"`).
-2. Verify end-to-end interactions, visual layout, and console/network logs, returning a pass/fail report with reproduction steps.
-3. Route any failures back through the responsible coding child and re-verify Stage 3 and Stage 4.
+## 4. T3Code `delegate_task` call protocol
 
-## 5. Tier 2 playbook: Worktree-isolated orchestration (large-scale changes)
+All `Advisor` and `Reviewer` calls use T3Code's stateless `delegate_task` contract. Do **not** use stateful `t3_thread_send`, `t3_thread_launch`, or non-T3Code worker tools for `Advisor` or `Reviewer`.
 
-Use Tier 2 when parallel workers must edit overlapping core files, run iterative compilers/tests independently, or evaluate competing designs.
+1. **Fixed parameters:**
+   - Always pass `mode: "wait"` and `interactionMode: "plan"`.
+   - Pass `role: "general"` for `Advisor` and `role: "review"` for `Reviewer`.
+   - Pass the exact resolved `target` (`providerInstanceId`, `model`, plus effort option only if exposed in `orchestrator_capabilities`).
+2. **Mandatory read-only & non-delegation header in every `task` brief:**
+   Start every `task` prompt with an explicit boundary block:
+   `[READ-ONLY / 只读] Do not create, modify, stage, or delete any files. Do not run mutating commands. Do not delegate further (no delegate_task, no subagents).`
+3. **Fresh session & self-contained brief:**
+   Every `delegate_task` call launches a new child thread with zero access to the parent conversation or prior child sessions. Every `task` prompt must be completely self-contained and inline all needed context (goal, PRD/acceptance excerpt, exact file paths, `git diff` range or diff inspection command, test/error output, and prior round findings on re-reviews).
+4. **Deterministic `clientRequestId` per call:**
+   Always generate a fresh `clientRequestId` combining the task ID and round or gate:
+   - `Reviewer` rounds: `<TaskID>-r<round>` (for example `T01-r1`, `T07-r2`, up to `T07-r5`).
+   - `Advisor` gates: `adv-a-tasks`, `<TaskID>-adv-b`, `<TaskID>-adv-c`, `adv-d-final` (append `-2` only if a distinct follow-up consultation occurs at that gate).
+5. **`wait` timeout recovery via `task_status` (never re-send):**
+   - A `delegate_task(mode: "wait")` timeout is **not** a failure; the child run continues executing in T3Code.
+   - Save the returned `taskId` and check the **same `taskId`** via `task_status(taskId: "<taskId>")` until it reaches a terminal state.
+   - **Never** re-invoke `delegate_task` with a new `clientRequestId` for a timed-out in-flight task, and never edit scoped files while `Reviewer` is running.
 
-1. **Pre-flight & Stage 1 commit:**
-   - Confirm the project root is a valid Git repository (`git rev-parse --is-inside-work-tree`); `t3_thread_launch` worktree provisioning fails on non-git parent folders.
-   - Land any Stage 1 shared contracts first and commit them to a clean base branch (`<baseRef>`) so every worktree branches from an identical foundation.
-2. **Launch worktree-bound workers:**
-   - T3Code binds a thread's workspace *before* the agent starts; running `git worktree add` inside a prompt does not update T3Code's workspace binding.
-   - If `orchestrator_capabilities` / `delegate_task` advertises `workspaceStrategy`, use `delegate_task` with `workspaceStrategy: { type: "worktree", baseRef: "<baseRef>", startFromOrigin: false }`.
-   - Otherwise launch each isolated worker via `t3_thread_launch` with:
-     - Explicit `projectId` (matching the current project)
-     - `workspaceStrategy: { type: "worktree", baseRef: "<baseRef>", startFromOrigin: false }` (use `startFromOrigin: true` only when branching directly from `origin/<default-branch>`)
-     - `title`, `target` (`providerInstanceId`, `model`), `clientRequestId`, and a self-contained `message` brief.
-   - If a `t3_thread_launch` response is lost or times out, inspect `t3_thread_list` before retrying to avoid duplicate worktrees.
-3. **Worker execution rules:**
-   - Each worker edits, compiles, and runs unit tests freely inside its isolated worktree, then commits cleanly to its worktree branch. Forbid pushing to `main` or modifying sibling worktrees.
-4. **Monitor, review, and merge back:**
-   - Wait on each worker thread with `t3_thread_wait` and read summaries via `t3_thread_read`. Use `t3_thread_send` for rework inside the same worktree thread.
-   - For A/B spikes, compare benchmark outputs and `git diff <baseRef>...<worker-branch>` across candidates and pick the winner.
-   - For partitioned refactors, merge or cherry-pick each verified worker branch sequentially into the integration branch, resolve cross-slice touchpoints, and run unified Stage 3 (full build/test + optional cross-model `delegate_task` review) and Stage 4 verification.
+## 5. Execution lifecycle
 
-## 6. Tier 3 playbook: Cross-device Linked Environments (Windows / macOS / Linux)
+### Stage 1: Task queue resolution & Advisor Gate `(a)`
+Resolve the ordered task queue (`T01`, `T02`, ...) from the first matching source before writing production code:
+1. **Existing plan in conversation context:** If the conversation already holds an agreed plan or step list (for example from Plan Mode or user instructions), adopt it directly without re-planning from scratch or creating an unwanted `TASKS.md` / `tasks.md` file on disk (unless the user or repo conventions ask to persist one). Normalize its steps into numbered verifiable items (`T01`, `T02`, ...) with target scope, acceptance criteria, and local verification command(s).
+2. **Existing task or plan file (`TASKS.md`, `tasks.md`, `TODO.md`, or user-named plan file):** Load its items in order (`T01`, `T02`, ...), adding or clarifying concrete verification commands in place where missing.
+3. **Fresh requirement (no context plan or task file):** Inspect the PRD/acceptance doc, project conventions, and affected entry points (`how` if unfamiliar), then decompose into atomic, verifiable items (`T01`, `T02`, ...). Write `TASKS.md` / `tasks.md` only when the repository uses file-backed task tracking, the user asks for it, or multi-session handoff needs disk persistence; otherwise track the queue in the active session ledger / todo tool.
+4. **Advisor Gate `(a)` (`clientRequestId: "adv-a-tasks"`):** Before modifying production code, send the goal, relevant PRD/context, codebase overview, and resolved task queue (`T01`..`Tn`) to `Advisor` to audit granularity, ordering, and missing edge cases (skip Gate `(a)` only when the user explicitly directs executing an already-reviewed plan as-is). Refine the task queue for valid findings (if you decline a suggestion, record the reason so it goes into the next relevant commit message).
 
-Use Tier 3 when work spans OS-specific toolchains (such as Windows `.NET` / MSVC / Win32 / PowerShell alongside macOS Xcode / Swift / Cocoa / iOS Simulator / `codesign`, or Linux container/GPU hosts).
+### Stage 2: Sequential implementation & local verification per item
+Work through the resolved task queue (`T01`, `T02`, ...) strictly **one item at a time** in the `Main Worker`:
+1. Apply `poteto-mode` design principles (name data shapes first, keep changes minimal, keep changes scoped to the active item).
+2. Implement the item and its tests.
+3. Run build, typecheck, linter, and targeted tests locally (`principle-prove-it-works`).
+4. **Debugging circuit breaker (Gate `(c)`):** If an item hits an unexpected bug or failing check, apply `systematic-debugging` / `principle-fix-root-causes`. If **2 debugging rounds fail to identify the root cause**, stop guessing and invoke **Advisor Gate `(c)`** (`<TaskID>-adv-c`) with the failing symptom, error logs, diff, and ruled-out hypotheses before attempting Fix 3.
 
-1. **Discover and verify Linked Environments:**
-   - Call `t3_environment_links` first. Thread context does not automatically report which machine it runs on or whether peers are online.
-   - Check `links[]` for each required OS machine's `environmentId`, `label`, `status` (`"reachable"`), and `access`.
-   - If Linked Environments is disabled or a required Windows/macOS/Linux host is missing or `"unreachable"`, call `t3_environment_link` to post an interactive approval card (or instruct the user to enable **Settings -> Labs -> Linked environments** on both hosts and pair under **Settings -> Environments -> Linked environments**). Never silently run OS-specific builds or tests on the wrong OS.
-2. **Synchronize code via an explicit Git working branch:**
-   - Linked Environments route MCP calls across hosts; they do **not** share uncommitted local filesystem edits.
-   - In Stage 1, commit shared contracts or cross-platform changes to a dedicated sync branch (for example, `feat/<slug>` or `t3-sync/<slug>`) and push to `origin` (`git push -u origin <sync-branch>`). Record the exact commit SHA.
-3. **Dispatch OS-specific workers with explicit `environmentId`:**
-   - **Standard cross-machine subtask:** Call `delegate_task` with `target: { environmentId: "<remote-env-id>", providerInstanceId, model }` (and `target.projectId` if needed). T3Code's `RemoteDelegation` tracks the remote run across restarts and wakes the parent thread upon completion.
-   - **Remote worktree isolation (Tier 3 + Tier 2):** When the remote host has dirty state or runs multiple concurrent tasks, call `t3_thread_launch` with `environmentId: "<remote-env-id>"`, explicit `projectId`, and `workspaceStrategy: { type: "worktree", baseRef: "origin/<sync-branch>", startFromOrigin: true }`.
-   - Every remote brief must state: (a) the exact Git remote, `<sync-branch>`, and expected base commit SHA (`git fetch origin && git checkout <sync-branch>` when not using a fresh `startFromOrigin` worktree), (b) the OS-specific files/modules to implement or verify, (c) the exact native build/test/simulator commands to run, and (d) instructions to commit and push OS-specific code fixes to `<sync-branch>-<os>` (or `<sync-branch>` when serialized) and report the resulting commit SHA.
-4. **Explicit `environmentId` on all follow-ups:**
-   - Omitting `environmentId` on thread tools silently targets only the local host. Always pass `environmentId: "<remote-env-id>"` explicitly on `t3_thread_read`, `t3_thread_send`, `t3_thread_wait`, `t3_thread_list`, and `t3_pending_request`.
-   - Reference remote threads using their full `t3-thread://v2/<environmentId>/<threadId>` URI so links open the right machine in the T3Code UI.
-5. **Cross-platform convergence:**
-   - Once Windows, macOS, and Linux workers finish, run `git fetch origin` on the primary workspace, merge any platform branches (`<sync-branch>-win`, `<sync-branch>-mac`), resolve shared interface adjustments, and trigger a final fast verification pass on each affected OS environment if shared files changed after merge.
+### Stage 3: Per-item `Reviewer` diff gate (max 5 rounds + `[!]` circuit breaker)
+Once an item passes all local checks, run the `Reviewer` gate before moving on:
+1. **Dispatch `Reviewer` (`<TaskID>-r1`):**
+   - Pass the active task item, relevant PRD/acceptance criteria, and exact `git diff` range (for example `git diff <base-sha>..HEAD` plus unstaged diff or exact working-tree commands if uncommitted, or commit range `<prev-sha>..<head-sha>`).
+   - Include this strict review mandate in the brief:
+     - Read the **entire diff** (do not skim or sample).
+     - Hunt **exclusively for requirement omissions and concrete bugs/regressions**.
+     - **Do not reject for optional "suggested enhancements", micro-optimizations, or stylistic preferences (`不得以"建议增强"打回`).**
+     - Return a clear verdict (`PASS` or `REJECT`) with exact file, line, and defect evidence for every blocking finding.
+2. **Handle `Reviewer` verdict:**
+   - **`PASS`:** Mark the item `[x]` (in the tracked task file if file-backed, or in the session checklist/todo ledger if running from an in-context plan without creating a stray file), commit all changes for this item cleanly (include a one-sentence rationale in the commit message if any `Advisor` recommendation was declined on this item), and advance to the next item.
+   - **`REJECT` on round 1 (`r1`):** Fix the concrete findings, re-verify locally, and dispatch a fresh `Reviewer` session (`<TaskID>-r2`) with the updated full diff and a concise summary of `r1` findings and fixes.
+   - **`REJECT` on round 2 (`r2`):** **Mandatory Advisor Gate `(b)` (`<TaskID>-adv-b`) before coding Fix 3.** Send the goal, PRD excerpt, `r1` and `r2` findings, current diff, and hypotheses/attempts ruled out to `Advisor`. Apply `principle-attack-the-premise` if available to uncover the root cause, implement Fix 3, re-verify locally, and dispatch `<TaskID>-r3`.
+   - **`REJECT` on round 3 or 4 (`r3` / `r4`):** Fix, re-verify locally, and dispatch `<TaskID>-r4` / `<TaskID>-r5` (with updated diff and cumulative open-issue ledger).
+   - **`REJECT` on round 5 (`r5` fails):** **Trigger `[!]` circuit breaker:**
+     1. If backed by a task file (`TASKS.md` / `tasks.md` / plan file), mark the item `[!]` and document the exact unresolved problem and `r5` `Reviewer` findings directly beneath that item. If running from an in-context plan without a task file, mark `[!]` in the session checklist/ledger and record the `[!]` tag, unresolved problem, and `r5` `Reviewer` findings in the commit message body instead of creating a stray file.
+     2. Stage and `git commit` the item's state (including the updated task file when file-backed), and `git push` to the active working branch when a remote upstream is configured and pushing is permitted by branch/user safety rules (never force-push).
+     3. Proceed to the next task item without spending a 6th review round.
 
-## 7. Final summary report
+## 6. Four-gate Advisor protocol
 
-If the `no-comments` and `unslop` skills are available, apply them before presenting the final report. Include:
-1. **Execution tier & topology:** Selected tier (`Tier 1`, `Tier 2`, or `Tier 3`) and why it was chosen.
-2. **Role-to-target mapping:** Each active role, its host environment (`local` or linked `label` / `environmentId`), active `provider/model` (plus any `Primary -> Fallback -> Auto/Inherit` transitions triggered), and thread URI (`t3-thread://v2/...` when applicable).
-3. **Changes & branches:** Files modified per role (plus worktree or cross-device sync branches merged and final commit SHAs).
-4. **Verification & review results:** Unified build/unit-test outputs, independent review findings resolved, and browser preview / native OS / device test outcomes.
+Consult `Advisor` **only** at these 4 moments. Do not invoke `Advisor` for routine coding questions or extra mid-item checks:
+
+| Gate | Trigger Moment | `clientRequestId` | Required Self-Contained Payload |
+|---|---|---|---|
+| **(a)** | Task queue resolved (context plan, `TASKS.md` / `tasks.md`, or fresh split), before writing code | `adv-a-tasks` | Goal + PRD/context requirements + codebase overview + resolved task queue (`T01`..`Tn`) and order |
+| **(b)** | An item is rejected by `Reviewer` for the **2nd time** (`r2` fails) | `<TaskID>-adv-b` | Goal + relevant PRD excerpt + `r1`/`r2` findings + `git diff` range + ruled-out assumptions |
+| **(c)** | `systematic-debugging` / `principle-fix-root-causes` fails after **2 rounds** without a root cause | `<TaskID>-adv-c` | Goal + relevant PRD excerpt + exact error/repro output + diff + ruled-out hypotheses |
+| **(d)** | All task items complete, before outputting the final Acceptance Checklist | `adv-d-final` | Goal + acceptance criteria + full change `git diff` range + task queue status (`[x]` and `[!]`) + verification outputs |
+
+**Advisor authority boundaries:**
+- `Advisor` provides **judgment only**: it never writes production patches, never issues `PASS`/`REJECT` review verdicts, and never expands project scope beyond the PRD.
+- If the `Main Worker` decides **not** to adopt an `Advisor` recommendation, it **must** write a **one-sentence rationale** in the `git commit` message for that item explaining why.
+
+## 7. Final delivery and acceptance checklist
+
+After all task items in the resolved queue are either `[x]` or `[!]`:
+1. Run the full project verification suite (build, lint, typecheck, unit/integration tests, plus T3Code `preview_*` / `device_*` checks if UI or native device behavior changed). If high-risk changes or contested design choices remain, optionally apply `interrogate`'s runnable-proof rule before closing.
+2. Run **Advisor Gate `(d)`** (`clientRequestId: "adv-d-final"`) for the holistic final audit.
+3. Apply `no-comments` and `unslop` if available, then deliver the final report with these four sections:
+   - **Target binding summary:** Active Main Worker model, resolved `Advisor` (`providerInstanceId/model`, effort), and resolved `Reviewer` (`providerInstanceId/model`, effort).
+   - **Acceptance checklist (`验收核对表`):** Row-by-row table mapped against the project acceptance doc, PRD, or agreed context plan:
+     `| Requirement / Task ID | Status ([x] / [!]) | Verification Evidence & Commit | Review Rounds |`
+   - **Advisor final audit conclusion (`终审结论`):** Gate `(d)` judgment summary plus any declined-advice commit rationales.
+   - **Unresolved `[!]` items (`[!] 未解决条目单列`):** Dedicated section listing every `[!]` circuit-broken item with exact unresolved details and commit SHAs (or explicitly state `None` when zero `[!]` items exist).
