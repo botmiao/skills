@@ -32,6 +32,7 @@ Videos are linear by nature, so preserve progressive comprehension through **fro
    - State the 1-sentence core verdict (`l0_thesis`) and show the 3-6 pillar visual roadmap (`l1_pillars`). A viewer who stops at 30 seconds still walks away with the full mental map.
 2. **0:30 - End | Chaptered Pillar Walkthroughs (`Chapter 1..N`):**
    - One chapter per Cognitive IR pillar, opening with a clear chapter title card and anchoring directly to the key mechanism (`l2_depth`) and primary confusion (`confusions`) rather than narrating every minor detail.
+   - **Optional Inductive Fable Hook (`kurzgesagt`, `whiteboard`, `podcast`):** When a pillar carries a non-null `fable_lens` (see [`fable-lens-spec.md`](fable-lens-spec.md)) under these narrative styles, stage the chapter's opening 15 to 20 seconds as the concrete fable conflict before visually mapping its elements onto the formal system architecture diagram.
    - When rendering `.mp4`, embed chapter metadata (`ffmpeg -i input.mp4 -i chapters.txt -map_metadata 1`) so viewers can scrub directly to the pillar they care about.
 3. **Final 15s | Synthesis & Actionable Decision:**
    - Summarize what to keep, adapt, or investigate next, matching the Cognitive IR verdict.
