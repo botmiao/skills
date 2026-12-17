@@ -1,16 +1,16 @@
 ---
 name: bm-better-writer
-description: "Opinionated WeChat Official Account (公众号) writing workflow skill. Takes a topic (plus optional user viewpoints/rants), generates a 4-style matrix of candidate titles and a 3-part outline first, and waits for finalization ('定稿') before emitting the full article: (1) upfront overall conclusion for fast mobile readers, (2) concise 1,000-1,500 char essay sharing sharp observations, candid critiques/rants, creative ideas, and unique insights without first-person '我' by default and without deep technical dumps, and (3) deferred technical references/citations at the very end. Supports optional paste-ready WeChat inline HTML and direct 2.35:1 cover image generation. Triggers on /bm-better-writer, bm-better-writer, 'bm-better-writer fast|html|cover', '写公众号', '公众号文章', '出公众号标题', or 'better writer'."
+description: "Opinionated WeChat Official Account (公众号) writing workflow skill. Takes a topic (plus optional user viewpoints/rants), generates a 4-style matrix of candidate titles and a 3-part outline first, and waits for finalization ('定稿') before emitting the full article: (1) upfront overall conclusion for fast mobile readers, (2) concise 1,000-1,500 char essay with clear, opinionated section subheadings sharing sharp observations, candid critiques/rants, creative ideas, and unique insights without first-person '我' by default and without deep technical dumps, and (3) deferred technical references/citations at the very end. Supports optional paste-ready WeChat inline HTML and direct 2.35:1 cover image generation. Triggers on /bm-better-writer, bm-better-writer, 'bm-better-writer fast|html|cover', '写公众号', '公众号文章', '出公众号标题', or 'better writer'."
 ---
 # Opinionated WeChat Official Account writer (`bm-better-writer`)
 
-Turn a raw topic and personal viewpoints into a sharp, human-sounding WeChat Official Account (`公众号`) essay through a gated workflow. Prioritize upfront clarity for fast scanners, candid insights and creative ideas over textbook tutorials in the main body, and clean deferral of concrete technical references to the closing block.
+Turn a raw topic and personal viewpoints into a sharp, human-sounding WeChat Official Account (`公众号`) essay through a gated workflow. Prioritize upfront clarity for fast scanners, structured section subheadings with candid insights and creative ideas over textbook tutorials in the main body, and clean deferral of concrete technical references to the closing block.
 
 ## Quick shortcuts
 
 | Shorthand | Mode | Behavior |
 |---|---|---|
-| `/bm-better-writer` (default) | **Gated Workflow** | Output Core Verdict + 4-style Candidate Title Matrix + 3-Part Outline first; refine angles interactively and emit full article prose only when the user confirms `"定稿"` (defaulting to clean Markdown). |
+| `/bm-better-writer` (default) | **Gated Workflow** | Output Core Verdict + 4-style Candidate Title Matrix + 3-Part Outline (including proposed section subheadings) first; refine angles interactively and emit full article prose only when the user confirms `"定稿"` (defaulting to clean Markdown). |
 | `/bm-better-writer fast` | **Single-Turn Draft** | Skip the Gate 1 pause and deliver the Candidate Title Matrix + full 3-part Markdown draft in one turn when the user explicitly wants an immediate first draft. |
 | `/bm-better-writer html` (or `"生成公众号HTML"`) | **WeChat Inline HTML** | Compile the finalized article into a 100% inline-styled, `mp.weixin.qq.com`-pasteable HTML preview with a 1-click rich-text copy toolbar per [`references/wechat-html-and-cover.md`](references/wechat-html-and-cover.md). |
 | `/bm-better-writer cover` (or `"生成2.35:1封面图"`) | **`2.35:1` Cover Image** | Directly generate a text-free `2.35:1` hero cover image (with a centered `1:1` share-card safe zone) matching the article's core metaphor per [`references/wechat-html-and-cover.md`](references/wechat-html-and-cover.md). |
@@ -23,8 +23,10 @@ WeChat Official Account readers are browsing on mobile for fresh perspectives, s
 
 1. **Three-part structural anatomy (1,000 to 1,500 Chinese characters total):**
    - **Part 1: Upfront Verdict (`开篇亮底牌`, 100 to 180 chars):** State the overall conclusion, core judgment, or central critique in the opening 2 to 4 sentences so fast readers grasp the point within 15 seconds. Ban throat-clearing industry openings (`"随着大模型技术的飞速发展..."`, `"近年来..."`).
-   - **Part 2: Insights, Critiques & Creative Ideas (`观点与随笔展开`, 800 to 1,150 chars):** Unpack the reasoning, real-world friction, candid rants, counter-consensus observations, and creative proposals. Translate technical mechanisms into everyday or pop-culture analogies ("说人话") in 1 to 2 sentences rather than diving into implementation weeds. **Hard ban in Part 2:** zero code blocks, zero CLI flag tables, zero mathematical derivations, and zero textbook `1.1 / 1.2 / 1.3` numbering.
-   - **Part 3: Deferred Technical Appendix (`延伸与技术参考`, 100 to 250 chars):** Collect the concrete technical details, open-source repositories, papers, protocol specs, or architecture notes referenced indirectly in Part 2 into 3 to 5 compact items at the very end, visually separated from the essay prose.
+   - **Part 2: Insights, Critiques & Creative Ideas (`观点与随笔展开`, 800 to 1,150 chars):**
+     - **Mandatory section subheadings (`必须有分段标题`):** Structure Part 2 with **2 to 4 crisp, opinionated `##` section subheadings** (6 to 16 Chinese chars each) that carry each section's core judgment, rant, or insight for effortless mobile scanning. **Ban** textbook numbering (`1.1`, `1.2`, `一、`, `二、`) and hollow bureaucratic labels (`背景介绍`, `深入分析`, `核心原理`, `总结展望`).
+     - Unpack the reasoning, real-world friction, candid rants, counter-consensus observations, and creative proposals. Translate technical mechanisms into everyday or pop-culture analogies ("说人话") in 1 to 2 sentences rather than diving into implementation weeds. **Hard ban in Part 2:** zero code blocks, zero CLI flag tables, and zero mathematical derivations.
+   - **Part 3: Deferred Technical Appendix (`延伸与技术参考`, 100 to 250 chars):** Collect the concrete technical details, open-source repositories, papers, protocol specs, or architecture notes referenced indirectly in Part 2 into 3 to 5 compact items at the very end under `## 延伸与技术参考`, visually separated from the essay prose.
 2. **Voice and perspective (`默认不用第一人称`):**
    - **Do not use first-person `"我"` / `"我们"` (`"我认为"`, `"我觉得"`, `"我最近..."`) by default.** State critiques, observations, irony, and creative ideas directly in crisp, confident, conversational prose.
    - Use first-person `"我"` **only** when the user explicitly asks for first-person narration or dictates a personal story that expressly requires keeping `"我"`.
@@ -48,10 +50,10 @@ Unless `/bm-better-writer fast` was explicitly requested, **do not output full a
    - **`克制短句型` (Crisp & Minimal):** Punchy 8 to 15 character headline built for long-term editorial authority.
 3. **Present a 3-part micro-outline (`三段脉络预览`):**
    - **开篇底牌**: 1 line stating the upfront conclusion for fast scanners.
-   - **主体展开**: 2 to 3 concise bullets showing the main critiques, feelings/observations, or creative ideas (and any plain-language analogy).
+   - **主体分段**: 2 to 4 proposed section subheadings (`分段标题`), each paired with a 1-line summary of its critique, observation, creative idea, or plain-language analogy.
    - **文末技术参考**: 1 line listing which concrete technical concepts, repos, or papers will be parked at the bottom.
 4. **Pause for user steering:**
-   - Invite the user to pick/remix a title, add or adjust viewpoints, or say **`"定稿"`** when ready to generate the full article (and optionally specify `"生成公众号HTML"` or `"生成2.35:1封面图"`).
+   - Invite the user to pick/remix a title, add or adjust viewpoints/section subheadings, or say **`"定稿"`** when ready to generate the full article (and optionally specify `"生成公众号HTML"` or `"生成2.35:1封面图"`).
 
 ---
 
@@ -69,11 +71,11 @@ While the user debates angles, adds rants, or tweaks the title/outline without s
 When the user says **`"定稿"`** (or confirms final output after any draft adjustments):
 
 1. **Default output: Clean Markdown article (`markdown`)**
-   - Emit the publication-ready Markdown document: `# <选定标题>`, a 1-line `> 摘要：...` (`<= 60` chars for the WeChat share description), **Part 1 (Upfront Verdict)**, **Part 2 (Opinionated Essay Body)**, and **Part 3 (`### 延伸与技术参考` with plain-text reference items/URLs)**.
+   - Emit the publication-ready Markdown document: `# <选定标题>`, a 1-line `> 摘要：...` (`<= 60` chars for the WeChat share description), **Part 1 (Upfront Verdict)**, **Part 2 (Opinionated Essay Body organized by 2 to 4 crisp `## <分段标题>` headers)**, and **Part 3 (`## 延伸与技术参考` with plain-text reference items/URLs)**.
    - Omit meta-commentary around the article so the Markdown is ready to copy or save directly into Obsidian / publishing hubs.
 2. **Optional WeChat Inline HTML (`html` / `"生成公众号内联HTML"`):**
    - Load [`references/wechat-html-and-cover.md`](references/wechat-html-and-cover.md).
-   - Build a self-contained `.html` file containing an outer 1-click copy toolbar (`复制标题`, `复制摘要`, `一键复制公众号排版`) and an inner `#wechat-article-root` `<section>` using **100% inline CSS `style="..."` attributes** (zero `<style>` dependencies inside the copied root, visible plain-text URLs in the bottom reference card). Present the HTML file via the harness's file/Canvas preview tool when available.
+   - Build a self-contained `.html` file containing an outer 1-click copy toolbar (`复制标题`, `复制摘要`, `一键复制公众号排版`) and an inner `#wechat-article-root` `<section>` using **100% inline CSS `style="..."` attributes** (zero `<style>` dependencies inside the copied root, styled `<h2>` section subheadings, and visible plain-text URLs in the bottom reference card). Present the HTML file via the harness's file/Canvas preview tool when available.
 3. **Optional `2.35:1` WeChat Hero Cover Image (`cover` / `"生成2.35:1封面图"`):**
    - Load [`references/wechat-html-and-cover.md`](references/wechat-html-and-cover.md).
    - Directly call the harness's image generation tool to create a **text-free `2.35:1` cover image** (`aspect_ratio="21:9"` or exact `1410x600` Pillow center-crop when VM image cropping is available) keeping the focal visual inside the **center `1:1` thumbnail safe zone**. Output a text prompt fallback **only** if no image generation tool exists in the active environment.
@@ -86,8 +88,8 @@ Apply `principle-prove-it-works` and `unslop` if available before delivering Sta
 
 1. **Editorial guardrail check:**
    - Confirm Part 1 states the core verdict within the first 180 characters with zero generic industry preamble.
-   - Confirm Part 2 stays crisp (total article 1,000 to 1,500 Chinese chars unless requested otherwise), contains **zero code blocks / CLI tables / formulas**, uses **zero unrequested first-person `"我"`**, and parks concrete tech citations cleanly in Part 3 (`延伸与技术参考`).
+   - Confirm Part 2 stays crisp (total article 1,000 to 1,500 Chinese chars unless requested otherwise), includes **2 to 4 crisp, opinionated `##` section subheadings** (with zero textbook numbering or hollow generic headings), contains **zero code blocks / CLI tables / formulas**, uses **zero unrequested first-person `"我"`**, and parks concrete tech citations cleanly in Part 3 (`## 延伸与技术参考`).
 2. **WeChat HTML check (when requested):**
-   - Parse inline `<script>` via `node` (`new Function(...)`) and confirm `#wechat-article-root` relies strictly on inline `style="..."` attributes with visible plain-text reference URLs.
+   - Parse inline `<script>` via `node` (`new Function(...)`) and confirm `#wechat-article-root` includes inline-styled `<h2>` section subheadings and relies strictly on inline `style="..."` attributes with visible plain-text reference URLs.
 3. **Cover image check (when requested):**
    - Confirm the generated cover contains zero garbled text/watermarks, frames the main subject within the center `1:1` safe zone, and matches `2.35:1` (`21:9` native or `1410x600` exact crop).

@@ -17,7 +17,7 @@ WeChat's Official Account editor (`mp.weixin.qq.com`) strips `<style>` blocks, `
    - **Part 1 - Upfront Conclusion Callout (`先亮底牌`):** `<section style="margin: 4px 0 24px 0; padding: 14px 16px; background-color: #F6F7F8; border-left: 3px solid #1F2937; border-radius: 4px;">` containing a short bold label (`核心结论` or `一句话结论`, `font-size: 13px; color: #6B7280; margin: 0 0 6px 0;`) and the upfront verdict (`font-size: 15px; color: #111827; font-weight: 500; line-height: 1.7; margin: 0;`).
    - **Part 2 - Essay Body (`观点与随笔`):**
      - Paragraphs `<p>`: `margin: 0 0 18px 0; font-size: 15px; line-height: 1.8; color: #262626;`. Keep paragraphs short (2 to 4 sentences each) so mobile screens breathe cleanly.
-     - Sparse section headers `<h2>` (at most 2 to 3 across the essay, never numbered `1.1/1.2`): `margin: 28px 0 14px 0; padding-bottom: 6px; border-bottom: 1px solid #E5E7EB; font-size: 17px; font-weight: 600; color: #111827; line-height: 1.45;`.
+     - **Required section subheadings `<h2>` (2 to 4 crisp, opinionated subheadings across the essay, never numbered `1.1/1.2` or hollow labels like `"背景介绍"`):** `margin: 28px 0 14px 0; padding-bottom: 6px; border-bottom: 1px solid #E5E7EB; font-size: 17px; font-weight: 600; color: #111827; line-height: 1.45;`.
      - Key emphasis `<strong>`: `font-weight: 600; color: #111827;` (use sparingly; never highlight entire paragraphs).
    - **Part 3 - Deferred Technical Appendix (`延伸与技术参考`):**
      - Separate cleanly at the bottom: `<section style="margin: 32px 0 8px 0; padding: 14px 16px; background-color: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 6px;">`.
@@ -35,7 +35,7 @@ Wrap `#wechat-article-root` in a clean offline preview shell containing a non-co
    - Resilient fallback: select `#wechat-article-root` via `document.createRange()` + `window.getSelection()` and run `document.execCommand("copy")`, then clear selection and flash button status (`已复制，可直接粘贴至公众号后台`).
 2. **Verification before delivery:**
    - Parse inline `<script>` via `node` (`new Function(...)`) to confirm zero JS syntax errors.
-   - Verify zero `<style>` tags exist inside `#wechat-article-root` and every `<p>`, `<h2>`, and `<section>` inside `#wechat-article-root` carries an explicit `style="..."` attribute.
+   - Verify zero `<style>` tags exist inside `#wechat-article-root`, at least 2 inline-styled `<h2>` section subheadings appear in Part 2, and every `<p>`, `<h2>`, and `<section>` inside `#wechat-article-root` carries an explicit `style="..."` attribute.
 
 ---
 
