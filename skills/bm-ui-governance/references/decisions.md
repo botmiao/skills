@@ -1,40 +1,32 @@
-# Decisions and implementation
+# Governance decisions
 
-## Offer a short choice set
+Lead with the highest-impact finding and one concrete example. Use the user's language. Ask at most two or three relevant questions at once, with a recommendation, impact, alternatives and deferral. Skip settled choices. During report-only or plan-only work record open questions without blocking the output.
 
-Present the highest-impact finding first. Group applicable options into at most three short questions per turn. Recommend a concrete combination with evidence and cost, then offer alternatives and deferral. Skip settled choices. Match the user's language.
+## Independent axes
 
-1. Choose report only, save plan, or implement a named scope. Recommend a level and say what it changes.
-2. Select documents independently. For each of `AGENTS.md` and `DESIGN.md`, offer create if missing, merge if present, reuse another canonical source, or leave alone. Separately ask whether the agent file should specify UI workflow and constraints, contain a pointer only, or omit UI guidance.
-3. Offer relevant design sources and verification methods. Contrast existing tools with a no-install option. Decide whether a tool is optional or required, who approves visual changes, and what to do when the tool is unavailable.
+Choose the governance level separately from the data profile in the capability guide. Keep binding project checks at every level. No level gives permission to install or edit.
 
-For a fresh project, ask about target platforms, core flows and available references only where they affect a choice. For an existing app, show one concrete drift example and the preferred implementation before proposing a rule. Offer to keep all existing conventions unchanged.
-
-Keep independent approvals for tool changes and business code outside a general “accept recommendations” answer. When needed, ask only for the remaining choice. For example:
-
-> 建议采用标准级，给现有 AGENTS.md 增补 UI 流程，沿用现有主题文件。是否按此更新文档、只保存计划，或自定义范围？本次不安装工具，不修改页面。
-
-> 设置页和任务列表各有一套分页。是否允许仅对任务列表执行 UI-03，复用现有分页组件？涉及列表页和对应测试，保留查询参数、键盘操作和空状态。也可以只记录，暂不修改。
-
-## Translate the level into checks
-
-Apply the selected profile to the proposed project rules. Record approved exceptions. Existing binding requirements remain in force. All levels share the same approval boundaries.
-
-| Level | Before a UI change | Evidence to deliver |
+| Profile | Preparation | Acceptance evidence |
 |---|---|---|
-| Light / 宽松 | Locate a comparable page and existing components. | Existing targeted checks, smoke check if runnable, list unverified items. |
-| Standard / 标准 (default) | Identify the prototype or accepted example, reusable components and key states. | Relevant project checks, rendered evidence at a representative viewport plus a constrained size where relevant, primary interaction and a relevant edge state. Explain deviations. |
-| Strict / 严格 | Agree on reference, states, viewports, exceptions and review owner in advance. | Verify the agreed matrix, interactions and keyboard path. Compare with the approved reference, attach evidence and require independent review. If a required check or reviewer is unavailable, mark acceptance pending. |
+| Light / 宽松 | Locate comparable UI and prefer reuse. | Existing targeted checks, primary smoke path if runnable, list unverified items. Optional review. |
+| Standard / 标准 (default) | Identify the reference or accepted example, components to reuse, states and expected exceptions. | Relevant project checks, rendered comparison when a prototype exists, typical viewport plus a constrained size when relevant, primary path and an edge or error state. Independent review as needed. |
+| Strict / 严格 | Agree on references, viewports, states, keyboard paths, exceptions and independent reviewer. Justify component exceptions. | Require evidence for the agreed matrix and actual independent review. Pending if required evidence or a reviewer is missing. Never pass by self-certification. |
 
-Do not fabricate a score or a universal pixel threshold. If a project lacks an agreed reference, ask whether to nominate an existing page, use a supplied design, or defer fidelity sign-off.
+Use ordinary, intranet or offline restrictions across all levels. For example, Strict + Offline may require review by a local teammate. Do not silently change the data boundary to obtain that review.
 
-## Write only the chosen outputs
+## Choose only relevant changes
 
-- **Decisions**: record date, scope, selected level, choice, evidence, alternatives declined, exceptions, approval state and review trigger. Separate proposed, accepted, deferred and rejected. Keep the most recent explicit decision and record what it supersedes.
-- **Plan**: map each task ID to findings, target files, dependencies, impact, rollback, checks, approval needed and status. Separate rule changes, tool setup, component migrations and deliberate redesigns. Pilot one representative flow before broad migration. Include an option to govern only future changes.
-- **Agent instructions**: merge at the narrowest applicable scope. Link real sources and examples. If workflow was chosen, specify how to find components, compare with the reference, handle a mismatch, run verified project commands and report results. State which checks are advisory or required and which are actually enforced by CI. Keep the workflow usable without invoking this skill for routine work.
-- **Design guidance**: preserve existing frontmatter, token syntax and naming. Point to canonical tokens, component variants, layout patterns, interaction states, examples, exceptions and accepted design sources. Keep unknowns explicit. Avoid copying volatile values or inventing a palette for an empty project.
-- **Tools**: if a capability is missing, explain the gap, verified official setup source, configuration scope, access/data exposure, cost if known and fallback. Offer guided manual setup or an explicit scoped installation. Verify package identity and current instructions before giving commands. After authorized setup, repeat the probe. Never persist secrets.
-- **Existing UI**: after specific permission, capture current behavior, apply the approved batch, inspect the diff, exercise affected states, compare before and after, and record remaining deviations. Stop before expanding scope. Preserve user edits. Do not resolve differences by replacing approved baselines.
+1. **Direction.** Offer stop after report, save a plan, or implement selected changes. Recommend a level based on risk. For new work resolve the first flow and target platforms. For existing UI offer future changes only, a pilot, or phased migration.
+2. **Documents.** Decide separately for `AGENTS.md` and `DESIGN.md`. Offer create, merge, reuse the canonical source or leave untouched as applicable. Separately select workflow and constraints, a link only or no UI instructions. Decide whether complex projects need additional component, pattern or example indexes.
+3. **Design and reuse.** Identify the approved design source and its owner. Offer existing sources or no tool. Choose keep, consolidate or introduce a component system. Decide whether a reference is mandatory and how to handle deviations.
+4. **Acceptance.** Prefer the built-in browser. Choose required checks, evidence, independent reviewer and authorized alternatives if capabilities are missing. Keep current automated checks or plan improvements separately.
+5. **Setup.** Show tool options only for uncovered needs. Distinguish use, setup guidance and execution. Follow the installation guide for each new or changed integration. Record any explicit external transfer permissions separately.
+6. **Existing code.** Request a separate scoped decision even when the user selected all recommendations. No response leaves the batch pending. Retain a prior explicit approval for unchanged scope.
 
-For conflicting guidance, record the exact disagreement and affected scope. Follow governing instructions. If the design requests an exception to a shared pattern, offer a local variant, a reviewed system change or preserving the standard. Leave the disputed edit pending until resolved.
+Example choices:
+
+> 建议采用标准级，给当前应用的 AGENTS.md 增补 UI 开发流程，继续使用主题文件。可以仅更新这段说明、只保存计划，或保持原状。以上都不安装工具，也不改业务代码。
+
+> UI-03 涉及任务列表及对应测试，准备改用共享分页组件。需要保留查询参数、页码和键盘焦点。是否允许只修改列出的两个文件，还是暂缓该任务？
+
+Record the choices and exceptions in the agreed location. Keep proposed, accepted, deferred, rejected and superseded decisions distinct. Use task IDs for later review.

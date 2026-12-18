@@ -22,7 +22,7 @@ bash scripts/install.sh
 Expected validation output:
 
 ```text
-PASS: Validated 10 skills (bm-agents-maintain, bm-agy-teamwork, bm-better-reader, bm-better-writer, bm-doc-review, bm-paseo-orchestrate, bm-release-flow, bm-t3code-orchestrate, bm-token-guard, bm-ui-governance) and 19 markdown files.
+PASS: Validated 10 skills (bm-agents-maintain, bm-agy-teamwork, bm-better-reader, bm-better-writer, bm-doc-review, bm-paseo-orchestrate, bm-release-flow, bm-t3code-orchestrate, bm-token-guard, bm-ui-governance) and 26 markdown files.
 ```
 
 ## Skill catalog
@@ -38,11 +38,11 @@ PASS: Validated 10 skills (bm-agents-maintain, bm-agy-teamwork, bm-better-reader
 | [`bm-token-guard`](skills/bm-token-guard/SKILL.md) | `/bm-token-guard`, `/bm-token-guard local`, `/bm-token-guard audit`, "创建限制文件token的pre-commit hook" | Installs and verifies a Git `pre-commit` hook ([`check-staged-tokens.sh`](skills/bm-token-guard/scripts/check-staged-tokens.sh)) that blocks staged agent-authored files over 5,000 tokens (`tokens = bytes / 4 = 20,000` bytes), ignores lockfiles/codegen/binaries/`.gitattributes`/`.token-guard-ignore`, integrates cleanly with Husky, Lefthook, `pre-commit`, or tracked `.githooks/pre-commit` (plus `--local` mode), and outputs explicit file-splitting instructions when rejecting a commit. |
 | [`bm-better-reader`](skills/bm-better-reader/SKILL.md) | `/bm-better-reader`, `bm-better-reader chat\|html\|video\|fable`, "progressive reading", "渐进式阅读", "生成阅读HTML", "生成讲解视频", "用寓言讲" | Compiles dense technical docs, papers, PRDs, codebases, or bare concept/algorithm/theorem names into a shared Cognitive IR (with an optional delayed-reveal Inductive Fable Lens) across three delivery modes plus a direct fable shortcut: **Mode 1 (`chat`)** progressive waterfall starting at Overview + Map, **Mode 2 (`html`)** 100% offline zero-scroll Spatial Semantic Zoom reader (`概览`/`脉络`/`要点`/`细节`, unified minimal buttons, SVG dependency map, glossary, confusion chips, conditional `原文` and two-stage `寓言` drawers, prompt export, and built-in 4 styles x Light/Dark switching), **Mode 3 (`video`)** 2-phase storyboard + programmatic video across 6 selectable styles (`3b1b`, `fireship`, `whiteboard`, `kurzgesagt`, `keynote`, `podcast`), and **`fable`** single-shot graduate-level delayed-reveal fable + 1:1 metaphor mapping + metaphor boundary. |
 | [`bm-better-writer`](skills/bm-better-writer/SKILL.md) | `/bm-better-writer`, `bm-better-writer fast\|html\|cover`, "写公众号", "公众号文章", "出公众号标题" | Gated WeChat Official Account (`公众号`) writing workflow: aligns stance and outputs an 8-10 title matrix (across 4 styles) + 3-part outline first, then emits the full 1,000-1,500 char article upon `"定稿"` (upfront overall verdict for fast readers, concise opinionated/creative essay body without forced first-person `"我"` or deep tech dumps, and concrete technical references parked at the end), with optional 100% inline-styled WeChat HTML export and direct `2.35:1` cover image generation. |
-| [`bm-ui-governance`](skills/bm-ui-governance/SKILL.md) | `/bm-ui-governance`, `$bm-ui-governance`, "UI 治理", "前端现状审计" | Audits new and existing apps, checks design tool readiness, and guides scoped changes to UI conventions. Offers Light, Standard (default) and Strict levels. Existing business code requires separate approval. |
+| [`bm-ui-governance`](skills/bm-ui-governance/SKILL.md) | `/bm-ui-governance`, `$bm-ui-governance`, "UI 治理", "前端现状审计" | UI governance 2.0 audits new and existing apps, prioritizes built-in browser checks, and guides independent decisions on docs, tool scopes and existing business code. |
 
 ### UI governance examples
 
-Use the bare command for a guided audit and choices. Add a mode to limit the work.
+Use the bare command for a guided audit and choices. Add a mode to limit the work. No additional packages are required by the skill. Use the matching trigger syntax supported by your agent.
 
 ```text
 /bm-ui-governance audit     Save findings only. Add "chat only" to skip file writes.
@@ -51,6 +51,10 @@ Use the bare command for a guided audit and choices. Add a mode to limit the wor
 /bm-ui-governance resume    Recheck prior decisions and continue pending tasks.
 /bm-ui-governance recheck   Compare with the prior audit and report drift.
 ```
+
+Choose Light, Standard (default) or Strict independently of ordinary, intranet or offline data restrictions. Start with the built-in browser. Fill specific gaps from the project, then the device. Before adding a Skill, MCP server or CLI, review the program and configuration scopes separately, including project vs user-global effects. Existing business code requires its own scoped approval.
+
+For example, ask `$bm-ui-governance plan 只为 apps/web 制定标准级离线治理计划` or `$bm-ui-governance audit 只读，不写文件`. Reports default to `docs/ui-governance/audit.md` unless you request inline results. Adopted instructions work without this skill during daily development.
 
 ## Project structure
 
@@ -63,7 +67,7 @@ Use the bare command for a guided audit and choices. Add a mode to limit the wor
 - [`skills/bm-token-guard/SKILL.md`](skills/bm-token-guard/SKILL.md) & [`skills/bm-token-guard/scripts/check-staged-tokens.sh`](skills/bm-token-guard/scripts/check-staged-tokens.sh): Git `pre-commit` 5,000-token staged file limit skill and portable checker script.
 - [`skills/bm-better-reader/SKILL.md`](skills/bm-better-reader/SKILL.md), [`references/html-reader-spec.md`](skills/bm-better-reader/references/html-reader-spec.md), [`references/video-styles-guide.md`](skills/bm-better-reader/references/video-styles-guide.md), & [`references/fable-lens-spec.md`](skills/bm-better-reader/references/fable-lens-spec.md): Unified multi-modal progressive reading skill (`chat`, `html`, `video` with 6 visual styles, and `fable` delayed-reveal inductive lens with concept-only support).
 - [`skills/bm-better-writer/SKILL.md`](skills/bm-better-writer/SKILL.md) & [`references/wechat-html-and-cover.md`](skills/bm-better-writer/references/wechat-html-and-cover.md): Gated WeChat Official Account writing workflow skill (`fast`, `html` paste-ready inline styling, and direct `2.35:1` cover generation).
-- [`skills/bm-ui-governance/SKILL.md`](skills/bm-ui-governance/SKILL.md), [audit checklist](skills/bm-ui-governance/references/audit.md) and [decision guide](skills/bm-ui-governance/references/decisions.md) for UI governance.
+- [`skills/bm-ui-governance/SKILL.md`](skills/bm-ui-governance/SKILL.md), [audit checklist](skills/bm-ui-governance/references/audit.md), [capability checks](skills/bm-ui-governance/references/capabilities.md), [optional tools](skills/bm-ui-governance/references/tool-catalog.md) and [setup choices](skills/bm-ui-governance/references/installation.md). The main skill links all nine on-demand references.
 - [`scripts/validate-skills.mjs`](scripts/validate-skills.mjs): Zero-dependency validator for `bm-` namespace prefixes, YAML frontmatter, markdown links, and formatting rules.
 - [`scripts/install.sh`](scripts/install.sh): Idempotent installer linking skills into `~/.gemini/skills`, `~/.agents/skills`, `~/.claude/skills`, `~/.cursor/skills`, or `~/.codex/skills` (and pruning stale symlinks).
 
