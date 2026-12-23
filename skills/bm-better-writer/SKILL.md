@@ -1,19 +1,20 @@
 ---
 name: bm-better-writer
-description: "Opinionated WeChat Official Account (公众号) writing workflow skill. Takes a topic (plus optional user viewpoints/rants), generates a 4-style matrix of candidate titles and a 3-part outline first, and waits for finalization ('定稿') before emitting the full article: (1) upfront overall conclusion for fast mobile readers, (2) concise 1,000-1,500 char essay with clear, opinionated section subheadings sharing sharp observations, candid critiques/rants, creative ideas, and unique insights without first-person '我' by default and without deep technical dumps, and (3) deferred technical references/citations at the very end. Supports optional paste-ready WeChat inline HTML and direct 2.35:1 cover image generation. Triggers on /bm-better-writer, bm-better-writer, 'bm-better-writer fast|html|cover', '写公众号', '公众号文章', '出公众号标题', or 'better writer'."
+description: "Opinionated WeChat Official Account (公众号) writing workflow skill. Aligns stance and outputs a 4-style title matrix + 3-part outline first, then waits for finalization ('定稿') before emitting the 1,000-1,500 char essay: upfront conclusion, opinionated body with crisp section subheadings (no first-person '我' by default, no deep tech dumps), and deferred tech references. Supports paste-ready WeChat inline HTML, direct 2.35:1 covers, and post-finalization multi-platform video derivation (视频号/小红书/抖音/YouTube) with dimension guidance and environment-aware method selection (AI/Google Flow + Code, Code-only, Pure AI/Flow, or Production Pack). Triggers on /bm-better-writer, bm-better-writer fast|html|cover|video, '写公众号', '公众号文章', or '出公众号标题'."
 ---
 # Opinionated WeChat Official Account writer (`bm-better-writer`)
 
-Turn a raw topic and personal viewpoints into a sharp, human-sounding WeChat Official Account (`公众号`) essay through a gated workflow. Prioritize upfront clarity for fast scanners, structured section subheadings with candid insights and creative ideas over textbook tutorials in the main body, and clean deferral of concrete technical references to the closing block.
+Turn a raw topic and personal viewpoints into a sharp, human-sounding WeChat Official Account (`公众号`) essay through a gated workflow. Prioritize upfront clarity for fast scanners, structured section subheadings with candid insights and creative ideas over textbook tutorials in the main body, clean deferral of concrete technical references to the closing block, and optional multi-platform video derivation after finalization.
 
 ## Quick shortcuts
 
 | Shorthand | Mode | Behavior |
 |---|---|---|
-| `/bm-better-writer` (default) | **Gated Workflow** | Output Core Verdict + 4-style Candidate Title Matrix + 3-Part Outline (including proposed section subheadings) first; refine angles interactively and emit full article prose only when the user confirms `"定稿"` (defaulting to clean Markdown). |
+| `/bm-better-writer` (default) | **Gated Workflow** | Output Core Verdict + 4-style Candidate Title Matrix + 3-Part Outline (including proposed section subheadings) first; refine angles interactively and emit full article prose only when the user confirms `"定稿"` (defaulting to clean Markdown), then offer optional video derivation. |
 | `/bm-better-writer fast` | **Single-Turn Draft** | Skip the Gate 1 pause and deliver the Candidate Title Matrix + full 3-part Markdown draft in one turn when the user explicitly wants an immediate first draft. |
 | `/bm-better-writer html` (or `"生成公众号HTML"`) | **WeChat Inline HTML** | Compile the finalized article into a 100% inline-styled, `mp.weixin.qq.com`-pasteable HTML preview with a 1-click rich-text copy toolbar per [`references/wechat-html-and-cover.md`](references/wechat-html-and-cover.md). |
 | `/bm-better-writer cover` (or `"生成2.35:1封面图"`) | **`2.35:1` Cover Image** | Directly generate a text-free `2.35:1` hero cover image (with a centered `1:1` share-card safe zone) matching the article's core metaphor per [`references/wechat-html-and-cover.md`](references/wechat-html-and-cover.md). |
+| `/bm-better-writer video [platform]` (or `"生成视频"`) | **Multi-Platform Video** | Probe current environment capabilities first, guide platform/dimension (`视频号`/`小红书`/`抖音`/`YouTube`) and generation method (Hybrid AI/Google Flow + Code, Code-only, Pure AI/Flow, or Production Pack), then execute via a 2-phase storyboard gate per [`references/video-derivation-spec.md`](references/video-derivation-spec.md). |
 
 ---
 
@@ -72,13 +73,19 @@ When the user says **`"定稿"`** (or confirms final output after any draft adju
 
 1. **Default output: Clean Markdown article (`markdown`)**
    - Emit the publication-ready Markdown document: `# <选定标题>`, a 1-line `> 摘要：...` (`<= 60` chars for the WeChat share description), **Part 1 (Upfront Verdict)**, **Part 2 (Opinionated Essay Body organized by 2 to 4 crisp `## <分段标题>` headers)**, and **Part 3 (`## 延伸与技术参考` with plain-text reference items/URLs)**.
-   - Omit meta-commentary around the article so the Markdown is ready to copy or save directly into Obsidian / publishing hubs.
+   - Keep the article body itself free of meta-commentary so it can be copied directly into Obsidian / publishing hubs.
 2. **Optional WeChat Inline HTML (`html` / `"生成公众号内联HTML"`):**
    - Load [`references/wechat-html-and-cover.md`](references/wechat-html-and-cover.md).
    - Build a self-contained `.html` file containing an outer 1-click copy toolbar (`复制标题`, `复制摘要`, `一键复制公众号排版`) and an inner `#wechat-article-root` `<section>` using **100% inline CSS `style="..."` attributes** (zero `<style>` dependencies inside the copied root, styled `<h2>` section subheadings, and visible plain-text URLs in the bottom reference card). Present the HTML file via the harness's file/Canvas preview tool when available.
 3. **Optional `2.35:1` WeChat Hero Cover Image (`cover` / `"生成2.35:1封面图"`):**
    - Load [`references/wechat-html-and-cover.md`](references/wechat-html-and-cover.md).
    - Directly call the harness's image generation tool to create a **text-free `2.35:1` cover image** (`aspect_ratio="21:9"` or exact `1410x600` Pillow center-crop when VM image cropping is available) keeping the focal visual inside the **center `1:1` thumbnail safe zone**. Output a text prompt fallback **only** if no image generation tool exists in the active environment.
+4. **Optional post-finalization video prompt (`video`):**
+   - After delivering the finalized article (unless the user already asked for video in the same turn), append **one concise closing line** outside the article block asking whether to derive a companion video for **视频号 / 小红书 / 抖音 / YouTube** (with platform dimension guidance).
+   - When the user agrees or invokes `/bm-better-writer video`, load [`references/video-derivation-spec.md`](references/video-derivation-spec.md):
+     1. **Probe the active environment first** (native text-to-video tools, browser actuation for Google Flow, local `ffmpeg`/`MoviePy`/`Remotion`/`Manim` + TTS toolchain).
+     2. **Interact before generating when platform or method is unspecified:** Present target platform dimensions/safe zones (`9:16`, `3:4`, `16:9`) and only the viable production modes detected in the environment (Hybrid AI/Google Flow + Code documentary mix, Code-only, Pure AI/Google Flow, or Production Pack only) for user selection.
+     3. **Run the 2-phase gate:** Confirm the spoken script + shotlist first (Phase A), then execute rendering/generation and keyframe/dimension QA (Phase B).
 
 ---
 
@@ -93,3 +100,5 @@ Apply `principle-prove-it-works` and `unslop` if available before delivering Sta
    - Parse inline `<script>` via `node` (`new Function(...)`) and confirm `#wechat-article-root` includes inline-styled `<h2>` section subheadings and relies strictly on inline `style="..."` attributes with visible plain-text reference URLs.
 3. **Cover image check (when requested):**
    - Confirm the generated cover contains zero garbled text/watermarks, frames the main subject within the center `1:1` safe zone, and matches `2.35:1` (`21:9` native or `1410x600` exact crop).
+4. **Video derivation check (when requested):**
+   - Confirm environment capabilities were probed before proposing generation methods, target platform dimensions and safe zones match [`references/video-derivation-spec.md`](references/video-derivation-spec.md), Phase A storyboard was confirmed before rendering, and rendered outputs pass `ffprobe` dimension + keyframe inspection.
